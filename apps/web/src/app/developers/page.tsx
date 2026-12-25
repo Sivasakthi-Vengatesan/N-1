@@ -19,17 +19,17 @@ export default function DevelopersPage() {
     <AppShell title="SDK & API Docs" subtitle="@n1/sdk TypeScript reference and Open Agentic Web manifests">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+          <h2 className="type-page-title text-[#f2ede6]">
             SDK &amp; API Documentation
           </h2>
-          <p className="mt-1 text-[13px] text-[#f2ede6]/62">
-            The deterministic <code className="font-mono">@n1/sdk</code> package requires zero LLM inference calls and runs natively in browsers and Node.js 22+.
+          <p className="type-body mt-1 text-[#f2ede6]/62">
+            The deterministic <code className="type-code">@n1/sdk</code> package requires zero LLM inference calls and runs natively in browsers and Node.js 22+.
           </p>
         </div>
 
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h3 className="text-[16px] font-semibold text-[#f2ede6]">Quickstart</h3>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-[#f2ede6]/16 bg-[#101010] p-4 font-mono text-[11.5px] leading-relaxed text-[#f2ede6]">
+          <h3 className="type-section-heading text-[#f2ede6]">Quickstart</h3>
+          <pre className="type-code mt-3 overflow-x-auto rounded-md border border-[#f2ede6]/16 bg-[#101010] p-4 text-[#f2ede6]">
 {`import {
   generateSigningKeyPair,
   createEvidenceReceipt,
@@ -64,10 +64,10 @@ const check = await verifyEvidenceReceipt(receipt, {
         </section>
 
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h3 className="text-[16px] font-semibold text-[#f2ede6]">Exported functions</h3>
+          <h3 className="type-section-heading text-[#f2ede6]">Exported functions</h3>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-[12px]">
-              <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[11px] font-medium text-[#f2ede6]/62">
+            <table className="type-table w-full min-w-[600px] text-left">
+              <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[12px] font-medium text-[#f2ede6]/62">
                 <tr>
                   <th className="px-3 py-2">Function</th>
                   <th className="px-3 py-2">Description</th>
@@ -88,10 +88,10 @@ const check = await verifyEvidenceReceipt(receipt, {
         </section>
 
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h3 className="text-[16px] font-semibold text-[#f2ede6]">
+          <h3 className="type-section-heading text-[#f2ede6]">
             Open Agentic Web public manifests
           </h3>
-          <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+          <p className="type-body mt-1 text-[#f2ede6]/62">
             Standard MVP 0.3 discovery documents published directly by this site.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">

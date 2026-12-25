@@ -66,10 +66,10 @@ export default function ContingencyLabPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+            <h2 className="type-page-title text-[#f2ede6]">
               Contingency Lab
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#f2ede6]/62">
+            <p className="type-body mt-0.5 text-[#f2ede6]/62">
               Simulate root removals, common failure-domain outages, expirations, or withdrawals using the zero-LLM contingency engine.
             </p>
           </div>
@@ -78,7 +78,7 @@ export default function ContingencyLabPage() {
               type="button"
               disabled={isRunning}
               onClick={() => runControlledFixtureAnalysis()}
-              className="h-9 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+              className="type-button h-9 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
             >
               {isRunning ? 'Loading…' : 'Load Release-Review Fixture'}
             </button>
@@ -141,8 +141,8 @@ export default function ContingencyLabPage() {
             },
           ].map((stat) => (
             <div key={stat.label} className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-              <div className="text-[11px] font-medium text-[#f2ede6]/62">{stat.label}</div>
-              <div className={`mt-1 font-mono text-[15px] font-semibold ${stat.tone}`}>
+              <div className="text-[12px] font-medium text-[#f2ede6]/62">{stat.label}</div>
+              <div className={`type-resilience mt-1.5 ${stat.tone}`}>
                 {stat.value}
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function ContingencyLabPage() {
           </div>
 
           <aside className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
-            <h3 className="mb-3 border-b border-[#f2ede6]/16 pb-2 text-[14px] font-semibold text-[#f2ede6]">
+            <h3 className="type-card-heading mb-3 border-b border-[#f2ede6]/16 pb-2 text-[#f2ede6]">
               Failure controls
             </h3>
             {activeDecision ? (
@@ -208,7 +208,7 @@ export default function ContingencyLabPage() {
 
         {/* Results table */}
         <div>
-          <h3 className="mb-2.5 text-[16px] font-semibold text-[#f2ede6]">
+          <h3 className="type-section-heading mb-2.5 text-[#f2ede6]">
             Evaluated contingency scenarios
           </h3>
           <ContingencyResults scenarios={simResult?.testedScenarios ?? []} />

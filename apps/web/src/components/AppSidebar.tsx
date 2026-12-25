@@ -74,7 +74,7 @@ export function AppSidebar({
   const renderSection = (title: string, items: NavItem[]) => (
     <div className="mb-5">
       {!collapsed && (
-        <div className="mb-1.5 px-2.5 text-[10px] font-semibold tracking-wider text-[#f2ede6]/42">
+        <div className="mb-1.5 px-2.5 text-[11px] font-medium text-[#f2ede6]/48">
           {title}
         </div>
       )}
@@ -91,7 +91,7 @@ export function AppSidebar({
                 onClick={onCloseMobile}
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${active
+                className={`type-sidebar-nav flex items-center gap-2.5 rounded-md px-2.5 py-1.5 transition-colors ${active
                   ? 'bg-[#ff8a3d]/15 text-[#ff8a3d]'
                   : 'text-[#f2ede6]/80 hover:bg-[#1f1d1a] hover:text-[#f2ede6]'
                   } ${collapsed ? 'justify-center' : ''}`}
@@ -127,9 +127,9 @@ export function AppSidebar({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2.5 py-4">
-        {renderSection('WORKSPACE', WORKSPACE_NAV)}
-        {renderSection('DEVELOPERS', DEV_NAV)}
-        {renderSection('SYSTEM', SYS_NAV)}
+        {renderSection('Workspace', WORKSPACE_NAV)}
+        {renderSection('Developers', DEV_NAV)}
+        {renderSection('System', SYS_NAV)}
       </nav>
 
       <div className="border-t border-[#f2ede6]/16 p-2.5">
@@ -148,7 +148,7 @@ export function AppSidebar({
                 </span>
                 <Activity className="h-3 w-3 text-[#f2ede6]/42" aria-hidden="true" />
               </div>
-              <div className="truncate font-mono text-[10px] text-[#f2ede6]/62">{statusMeta.sub}</div>
+              <div className="type-timestamp truncate text-[#f2ede6]/62">{statusMeta.sub}</div>
             </div>
           )}
         </Link>

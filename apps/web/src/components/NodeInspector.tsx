@@ -24,7 +24,7 @@ export function NodeInspector({
 
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex flex-col gap-0.5 border-b border-[#f2ede6]/12 py-2 last:border-b-0">
-      <span className="text-[10.5px] font-medium text-[#f2ede6]/62 uppercase tracking-wide">{label}</span>
+      <span className="text-[11px] font-medium text-[#f2ede6]/62">{label}</span>
       <span className="break-all text-[12px] text-[#f2ede6]">{value}</span>
     </div>
   );
@@ -37,7 +37,7 @@ export function NodeInspector({
       <div className="flex items-start justify-between gap-2 border-b border-[#f2ede6]/16 px-3.5 py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-wider text-[#f2ede6]/62 uppercase">
+            <span className="type-evidence-id font-medium text-[#f2ede6]/62">
               {node.type.replace('_', ' ')}
             </span>
             <VerificationBadge state={node.verificationState} />
@@ -158,7 +158,7 @@ export function NodeInspector({
           )}
 
         <div className="mt-3 border-t border-[#f2ede6]/16 pt-3">
-          <div className="text-[10.5px] font-semibold tracking-wide text-[#f2ede6]/62 uppercase">
+          <div className="text-[12px] font-medium text-[#f2ede6]/62">
             Edges ({outgoing.length} out · {incoming.length} in)
           </div>
           <ul className="mt-2 space-y-1 text-[11px]">

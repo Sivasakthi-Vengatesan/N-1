@@ -1,0 +1,16 @@
+node_modules
+.next
+apps/web/.next
+.git
+.github
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+coverage
+dist
+_site
+tmp
+.DS_Store
+Thumbs.db

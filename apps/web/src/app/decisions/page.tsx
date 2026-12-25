@@ -14,10 +14,10 @@ export default function DecisionsListPage() {
     <AppShell title="Decision Reports" subtitle="Deterministic evaluation reports and exports">
       <div className="mx-auto max-w-5xl space-y-5">
         <div>
-          <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+          <h2 className="type-page-title text-[#f2ede6]">
             Decision Reports
           </h2>
-          <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+          <p className="type-body mt-1 text-[#f2ede6]/62">
             Select an evaluated decision to inspect its full evidence report, minimal cut sets, limitations, and export bundles.
           </p>
         </div>
@@ -43,15 +43,15 @@ export default function DecisionsListPage() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] font-semibold text-[#f2ede6]">{d.title}</span>
+                    <span className="type-card-heading text-[#f2ede6]">{d.title}</span>
                     {d.isControlledFixture && (
-                      <span className="rounded bg-[#1f1d1a] px-1.5 py-0.5 text-[10px] font-medium text-[#f2ede6]/80">
+                      <span className="type-badge rounded bg-[#1f1d1a] px-1.5 py-0.5 text-[#f2ede6]/80">
                         Controlled Fixture
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-[12.5px] text-[#f2ede6]/62">{d.request}</p>
-                  <div className="mt-1.5 font-mono text-[11px] text-[#f2ede6]/42">
+                  <p className="type-table mt-1 truncate text-[#f2ede6]/62">{d.request}</p>
+                  <div className="type-timestamp mt-1.5 text-[#f2ede6]/42">
                     {d.id} · Updated {formatTimestamp(d.updatedAt)}
                   </div>
                 </div>

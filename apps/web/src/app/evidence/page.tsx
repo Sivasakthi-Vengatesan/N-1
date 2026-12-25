@@ -16,8 +16,8 @@ export default function EvidenceGraphPage() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">Evidence Graph</h2>
-            <p className="mt-0.5 text-[13px] text-[#f2ede6]/62">
+            <h2 className="type-page-title text-[#f2ede6]">Evidence Graph</h2>
+            <p className="type-body mt-0.5 text-[#f2ede6]/62">
               {activeDecision
                 ? `${activeDecision.title} · ${activeDecision.graph.nodes.length} nodes · ${activeDecision.graph.edges.length} edges`
                 : 'Inspect evidence roots, failure domains, observations, agents, claims, and decisions.'}
@@ -29,13 +29,13 @@ export default function EvidenceGraphPage() {
                 type="button"
                 disabled={isRunning}
                 onClick={() => runControlledFixtureAnalysis()}
-                className="h-9 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+                className="type-button h-9 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
               >
                 {isRunning ? 'Loading…' : 'Load Release-Review Fixture'}
               </button>
               <Link
                 href="/workspace"
-                className="inline-flex h-9 items-center rounded-md border border-[#f2ede6]/16 bg-[#161514] px-4 text-[12.5px] font-medium text-[#f2ede6] hover:bg-[#1f1d1a]"
+                className="type-button inline-flex h-9 items-center rounded-md border border-[#f2ede6]/16 bg-[#161514] px-4 text-[#f2ede6] hover:bg-[#1f1d1a]"
               >
                 Go to Workspace
               </Link>

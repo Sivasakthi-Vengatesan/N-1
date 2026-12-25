@@ -50,12 +50,12 @@ function NodeHeader({
   const tone = verificationTone(state);
   return (
     <div className="flex items-center justify-between gap-2 border-b border-[#f2ede6]/16 px-2.5 py-1">
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-[#f2ede6]/62 uppercase">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#f2ede6]/62">
         {icon}
         {typeLabel}
       </span>
       <span
-        className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-medium ${tone.bg} ${tone.text}`}
+        className={`type-badge inline-flex items-center gap-1 rounded px-1.5 py-0.5 ${tone.bg} ${tone.text}`}
       >
         <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
         {tone.label}
@@ -78,7 +78,7 @@ export function EvidenceNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-semibold text-[#f2ede6]">
+        <div className="type-graph-label truncate text-[#f2ede6]">
           {d.label}
         </div>
         {d.subtitle && (
@@ -104,7 +104,7 @@ export function FailureDomainNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-semibold text-[#f2ede6]">
+        <div className="type-graph-label truncate text-[#f2ede6]">
           {d.label}
         </div>
         {d.subtitle && (
@@ -132,7 +132,7 @@ export function ObservationNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-semibold text-[#f2ede6]">
+        <div className="type-graph-label truncate text-[#f2ede6]">
           {d.label}
         </div>
         {method && (
@@ -160,7 +160,7 @@ export function AgentNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-semibold text-[#f2ede6]">
+        <div className="type-graph-label truncate text-[#f2ede6]">
           {d.label}
         </div>
         {publisher && (
@@ -188,7 +188,7 @@ export function ClaimNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-semibold text-[#f2ede6]">
+        <div className="type-graph-label truncate text-[#f2ede6]">
           {d.label}
         </div>
         {statement && (
@@ -226,12 +226,12 @@ export function DecisionNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="line-clamp-2 text-[11px] font-semibold text-[#f2ede6]">{d.label}</div>
+        <div className="type-graph-label line-clamp-2 text-[#f2ede6]">{d.label}</div>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${outcomeCls}`}>
+          <span className={`type-badge rounded border px-1.5 py-0.5 ${outcomeCls}`}>
             {outcome}
           </span>
-          <span className="font-mono text-[10px] text-[#f2ede6]/62">
+          <span className="type-timestamp text-[#f2ede6]/62">
             {typeof margin === 'number' ? `R = ${margin}` : 'R = N/A'}
           </span>
         </div>
@@ -255,7 +255,7 @@ export function TransformationNode({ data }: NodeProps) {
         state={d.isFailed ? 'INVALID' : d.verificationState}
       />
       <div className="px-2.5 py-2">
-        <div className="truncate font-mono text-[11px] font-medium text-[#f2ede6]">{d.label}</div>
+        <div className="type-graph-label truncate text-[#f2ede6]">{d.label}</div>
       </div>
       <Handle type="source" position={Position.Right} className="!h-2 !w-2 !bg-[#9a938b]" />
     </div>

@@ -53,8 +53,8 @@ export default function AuditLogPage() {
       <div className="mx-auto max-w-6xl space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">Audit Log</h2>
-            <p className="mt-0.5 text-[13px] text-[#f2ede6]/62">
+            <h2 className="type-page-title text-[#f2ede6]">Audit Log</h2>
+            <p className="type-body mt-0.5 text-[#f2ede6]/62">
               Inference credentials and signing private keys are never recorded in audit payloads.
             </p>
           </div>

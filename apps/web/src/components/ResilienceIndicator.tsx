@@ -11,7 +11,7 @@ export function ResilienceIndicator({
 }) {
   if (margin === null) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[#f87171]/35 bg-[#f87171]/12 px-2 py-0.5 font-mono text-[12px] font-medium text-[#f87171]">
+      <span className="type-evidence-id inline-flex items-center gap-1.5 rounded border border-[#f87171]/35 bg-[#f87171]/12 px-2 py-0.5 font-medium tabular-nums text-[#f87171]">
         R = 0 / Unsupported
       </span>
     );
@@ -29,7 +29,7 @@ export function ResilienceIndicator({
 
   return (
     <div className="inline-flex items-center gap-2">
-      <span className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[12px] font-semibold ${cls}`}>
+      <span className={`inline-flex items-center rounded border px-2 py-0.5 font-mono font-medium tabular-nums ${compact ? 'text-[12px]' : 'type-resilience'} ${cls}`}>
         R = {margin}
       </span>
       {!compact && <span className="text-[12px] text-[#f2ede6]/70">{label}</span>}

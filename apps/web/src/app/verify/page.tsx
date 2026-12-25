@@ -158,10 +158,10 @@ export default function PublicVerifierPage() {
     <AppShell title="Public Verifier" subtitle="Standalone zero-LLM receipt & report integrity verifier">
       <div className="mx-auto max-w-5xl space-y-5">
         <div>
-          <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+          <h2 className="type-page-title text-[#f2ede6]">
             Public Evidence Report Verifier
           </h2>
-          <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+          <p className="type-body mt-1 text-[#f2ede6]/62">
             Independently validate exported N−1 JSON decision reports: schema, SHA-256 digests, ECDSA P-256 signatures, signer trust, and deterministic contingency recomputation.
           </p>
         </div>
@@ -192,14 +192,14 @@ export default function PublicVerifierPage() {
             onChange={(e) => setInput(e.target.value)}
             placeholder='Paste exported DecisionReport JSON (from Decision Reports → JSON report)…'
             aria-label="Exported N-1 JSON report"
-            className="w-full rounded border border-[#f2ede6]/16 bg-[#101010] p-3 font-mono text-[11.5px] text-[#f2ede6]"
+            className="type-code w-full rounded border border-[#f2ede6]/16 bg-[#101010] p-3 text-[#f2ede6]"
           />
 
           <button
             type="button"
             disabled={!input.trim() || verifying}
             onClick={handleVerify}
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+            className="type-button inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
           >
             <ShieldCheck className="h-4 w-4" />
             {verifying ? 'Verifying & recomputing…' : 'Independently Verify & Recompute'}
@@ -209,7 +209,7 @@ export default function PublicVerifierPage() {
         {overall && (
           <section className="space-y-4 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <span className={`rounded border px-2.5 py-1 font-mono text-[12px] font-semibold ${tone(overall)}`}>
+              <span className={`type-badge rounded border px-2.5 py-1 ${tone(overall)}`}>
                 {overall}
               </span>
               <p className="text-[12.5px] text-[#f2ede6]/80">{summary}</p>

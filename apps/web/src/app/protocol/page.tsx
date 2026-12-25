@@ -77,10 +77,10 @@ export default function EvidenceProtocolPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+            <h2 className="type-page-title text-[#f2ede6]">
               Evidence Protocol Explorer
             </h2>
-            <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+            <p className="type-body mt-1 text-[#f2ede6]/62">
               Inspect the v{N1_PROTOCOL_VERSION} receipt schema and validate JSON receipts using the live Web Crypto verification engine.
             </p>
           </div>
@@ -100,7 +100,7 @@ export default function EvidenceProtocolPage() {
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="flex flex-col rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <h3 className="text-[15px] font-semibold text-[#f2ede6]">Live receipt validator</h3>
+              <h3 className="type-card-heading text-[#f2ede6]">Live receipt validator</h3>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -127,7 +127,7 @@ export default function EvidenceProtocolPage() {
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder='Paste an N−1 v1.0.0 evidence receipt JSON payload here, or load a signed sample above…'
               rows={16}
-              className="w-full flex-1 rounded-md border border-[#f2ede6]/16 bg-[#101010] p-3 font-mono text-[11.5px] leading-relaxed text-[#f2ede6] focus:border-[#ff8a3d]"
+              className="type-code w-full flex-1 rounded-md border border-[#f2ede6]/16 bg-[#101010] p-3 text-[#f2ede6] focus:border-[#ff8a3d]"
             />
 
             {parseError && (
@@ -138,7 +138,7 @@ export default function EvidenceProtocolPage() {
               type="button"
               disabled={!jsonInput.trim() || validating}
               onClick={handleValidate}
-              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+              className="type-button mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               {validating ? 'Verifying…' : 'Validate Evidence Receipt'}
@@ -158,12 +158,12 @@ export default function EvidenceProtocolPage() {
 
         {/* Schema reference */}
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
-          <h3 className="text-[16px] font-semibold text-[#f2ede6]">
+          <h3 className="type-section-heading text-[#f2ede6]">
             JSON Schema fields (v{N1_PROTOCOL_VERSION})
           </h3>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-[12px]">
-              <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[11px] font-medium text-[#f2ede6]/62">
+            <table className="type-table w-full min-w-[600px] text-left">
+              <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[12px] font-medium text-[#f2ede6]/62">
                 <tr>
                   <th className="px-3 py-2">Field</th>
                   <th className="px-3 py-2">Type</th>

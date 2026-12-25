@@ -76,10 +76,10 @@ export default function AgentDiscoveryPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">
+            <h2 className="type-page-title text-[#f2ede6]">
               Agent Discovery &amp; Evidence Repair
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#f2ede6]/62">
+            <p className="type-body mt-0.5 text-[#f2ede6]/62">
               Rank candidate peer agents by disjoint evidence roots, diagnostic value, and predicted resilience improvement — not keyword overlap.
             </p>
           </div>
@@ -88,7 +88,7 @@ export default function AgentDiscoveryPage() {
               type="button"
               disabled={isRunning}
               onClick={() => runControlledFixtureAnalysis()}
-              className="h-9 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+              className="type-button h-9 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
             >
               {isRunning ? 'Loading…' : 'Load Release-Review Fixture'}
             </button>
@@ -142,7 +142,7 @@ export default function AgentDiscoveryPage() {
 
               {activeDecision.repairHistory.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-[16px] font-semibold text-[#f2ede6]">
+                  <h3 className="type-section-heading text-[#f2ede6]">
                     Repair attempts ({activeDecision.repairHistory.length})
                   </h3>
                   {activeDecision.repairHistory.map((rep) => (
@@ -156,8 +156,8 @@ export default function AgentDiscoveryPage() {
               <aside className="h-fit rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
                 <div className="flex items-start justify-between gap-2 border-b border-[#f2ede6]/16 pb-3">
                   <div>
-                    <h3 className="text-[15px] font-semibold text-[#f2ede6]">{selected.name}</h3>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#f2ede6]/62">{selected.publisher}</div>
+                    <h3 className="type-card-heading text-[#f2ede6]">{selected.name}</h3>
+                    <div className="type-evidence-id mt-0.5 text-[#f2ede6]/62">{selected.publisher}</div>
                   </div>
                   <CandidateStatusBadge status={selected.status} />
                 </div>
@@ -221,7 +221,7 @@ export default function AgentDiscoveryPage() {
                     type="button"
                     disabled={acquiring}
                     onClick={() => handleRequestAcquire(selected)}
-                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+                    className="type-button inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     {acquiring ? 'Acquiring & validating…' : 'Acquire Evidence (Demo Fixture)'}

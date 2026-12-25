@@ -23,8 +23,8 @@ export default function SettingsPage() {
     >
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">Settings</h2>
-          <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+          <h2 className="type-page-title text-[#f2ede6]">Settings</h2>
+          <p className="type-body mt-1 text-[#f2ede6]/62">
             Configure hosted BYOK inference, deterministic policy defaults, and browser session privacy.
           </p>
         </div>
@@ -33,7 +33,7 @@ export default function SettingsPage() {
 
         {/* Verification policy */}
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h2 className="text-[16px] font-semibold text-[#f2ede6]">Verification policy defaults</h2>
+          <h2 className="type-section-heading text-[#f2ede6]">Verification policy defaults</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pol-margin" className="block text-[12px] font-medium text-[#f2ede6]">
@@ -89,7 +89,7 @@ export default function SettingsPage() {
 
         {/* Execution limits */}
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h2 className="text-[16px] font-semibold text-[#f2ede6]">Execution limits</h2>
+          <h2 className="type-section-heading text-[#f2ede6]">Execution limits</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ['maxAgentInvocations', 'Max agent invocations'],
@@ -120,7 +120,7 @@ export default function SettingsPage() {
 
         {/* Privacy */}
         <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-          <h2 className="text-[16px] font-semibold text-[#f2ede6]">Privacy &amp; session storage</h2>
+          <h2 className="type-section-heading text-[#f2ede6]">Privacy &amp; session storage</h2>
           <p className="mt-1 text-[12.5px] text-[#f2ede6]/62">
             Stored in browser sessionStorage: <strong>{decisions.length}</strong> decision(s) and{' '}
             <strong>{auditEvents.length}</strong> audit event(s). API keys are never persisted.

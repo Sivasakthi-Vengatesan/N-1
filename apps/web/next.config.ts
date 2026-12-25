@@ -16,6 +16,7 @@ const cspHeader = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '../..'),
   async rewrites() {
     return {

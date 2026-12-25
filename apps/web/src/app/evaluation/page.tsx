@@ -369,9 +369,9 @@ export default function EvaluationLabPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">Evaluation Lab</h2>
-            <p className="mt-1 text-[13px] text-[#f2ede6]/62">
-              Controlled test fixtures executed live in your browser via Web Crypto ECDSA P-256 and <code className="font-mono">@n1/sdk</code>. Zero fabricated metrics, zero LLM calls.
+            <h2 className="type-page-title text-[#f2ede6]">Evaluation Lab</h2>
+            <p className="type-body mt-1 text-[#f2ede6]/62">
+              Controlled test fixtures executed live in your browser via Web Crypto ECDSA P-256 and <code className="type-code">@n1/sdk</code>. Zero fabricated metrics, zero LLM calls.
             </p>
           </div>
           <div className="flex gap-2">
@@ -379,7 +379,7 @@ export default function EvaluationLabPage() {
               type="button"
               disabled={running}
               onClick={runLiveEvaluation}
-              className="inline-flex h-9 items-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+              className="type-button inline-flex h-9 items-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               {running ? 'Running 10 scenarios…' : 'Run Live Evaluation'}
@@ -412,8 +412,8 @@ export default function EvaluationLabPage() {
         ) : (
           <>
             <section className="overflow-x-auto rounded-lg border border-[#f2ede6]/16 bg-[#161514]">
-              <table className="w-full min-w-[780px] text-left text-[12px]">
-                <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[11px] font-medium text-[#f2ede6]/62">
+              <table className="type-table w-full min-w-[780px] text-left">
+                <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[12px] font-medium text-[#f2ede6]/62">
                   <tr>
                     <th className="px-4 py-2.5">Strategy</th>
                     <th className="px-3 py-2.5">False consensus</th>
@@ -461,7 +461,7 @@ export default function EvaluationLabPage() {
                       </td>
                       {[s.single, s.majority, s.provenance, s.n1, s.n1Repair].map((val, i) => (
                         <td key={i} className="px-2 py-2">
-                          <span className={`inline-flex rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${badge(val)}`}>
+                          <span className={`type-badge inline-flex rounded border px-1.5 py-0.5 ${badge(val)}`}>
                             {val}
                           </span>
                         </td>

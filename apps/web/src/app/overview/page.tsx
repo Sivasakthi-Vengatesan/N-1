@@ -67,7 +67,7 @@ export default function OverviewPage() {
           </select>
           <Link
             href="/workspace"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-2.5 text-[12px] font-medium text-[#101010] hover:bg-[#ff9f5e]"
+            className="type-button inline-flex h-8 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-2.5 text-[#101010] hover:bg-[#ff9f5e]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             New Decision
@@ -78,8 +78,8 @@ export default function OverviewPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-[#f2ede6]">Overview</h2>
-            <p className="mt-1 text-[13px] text-[#f2ede6]/62">
+            <h2 className="type-page-title text-[#f2ede6]">Overview</h2>
+            <p className="type-body mt-1 text-[#f2ede6]/62">
               All metrics are computed strictly from decision records stored in this browser session.
             </p>
           </div>
@@ -109,8 +109,8 @@ export default function OverviewPage() {
               key={m.label}
               className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4"
             >
-              <div className="text-[12px] font-medium text-[#f2ede6]/62">{m.label}</div>
-              <div className={`mt-2 font-mono text-[28px] font-semibold leading-none ${m.tone}`}>
+              <div className="type-card-heading text-[#f2ede6]/62">{m.label}</div>
+              <div className={`type-metric mt-2 ${m.tone}`}>
                 {m.value}
               </div>
             </div>
@@ -119,8 +119,8 @@ export default function OverviewPage() {
 
         {decisions.length === 0 ? (
           <section className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-10 text-center">
-            <h3 className="text-[16px] font-semibold text-[#f2ede6]">No decisions analysed yet</h3>
-            <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-[#f2ede6]/62">
+            <h3 className="type-section-heading text-[#f2ede6]">No decisions analysed yet</h3>
+            <p className="type-body mx-auto mt-1.5 max-w-md text-[#f2ede6]/62">
               Create a decision request in the Decision Workspace, or run the controlled
               software-release-review test fixture to inspect real signed receipts and N−1
               contingency analysis.
@@ -128,7 +128,7 @@ export default function OverviewPage() {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/workspace"
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-4 text-[13px] font-medium text-[#101010] hover:bg-[#ff9f5e]"
+                className="type-button inline-flex h-9 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-4 text-[#101010] hover:bg-[#ff9f5e]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Create Decision
@@ -137,7 +137,7 @@ export default function OverviewPage() {
                 type="button"
                 disabled={isRunning}
                 onClick={() => runControlledFixtureAnalysis()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#f2ede6]/16 bg-[#161514] px-4 text-[13px] font-medium text-[#f2ede6] hover:bg-[#1f1d1a] disabled:opacity-50"
+                className="type-button inline-flex h-9 items-center gap-1.5 rounded-md border border-[#f2ede6]/16 bg-[#161514] px-4 text-[#f2ede6] hover:bg-[#1f1d1a] disabled:opacity-50"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 {isRunning ? 'Running fixture…' : 'Run Release-Review Fixture'}
@@ -149,14 +149,14 @@ export default function OverviewPage() {
             {/* Recent Decisions Table */}
             <section>
               <div className="mb-2.5 flex items-center justify-between">
-                <h3 className="text-[16px] font-semibold text-[#f2ede6]">Recent Decisions</h3>
-                <Link href="/decisions" className="text-[12px] font-medium text-[#ff8a3d] hover:underline">
+                <h3 className="type-section-heading text-[#f2ede6]">Recent Decisions</h3>
+                <Link href="/decisions" className="text-[13px] font-medium text-[#ff8a3d] hover:underline">
                   View all reports
                 </Link>
               </div>
               <div className="overflow-x-auto rounded-lg border border-[#f2ede6]/16 bg-[#161514]">
-                <table className="w-full min-w-[720px] text-left text-[12.5px]">
-                  <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[11px] font-medium text-[#f2ede6]/62">
+                <table className="type-table w-full min-w-[720px] text-left">
+                  <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[12px] font-medium text-[#f2ede6]/62">
                     <tr>
                       <th className="px-4 py-2.5">Decision name</th>
                       <th className="px-4 py-2.5">Agents</th>
@@ -180,15 +180,15 @@ export default function OverviewPage() {
                               {d.title}
                             </Link>
                             {d.isControlledFixture && (
-                              <span className="ml-2 rounded bg-[#1f1d1a] px-1.5 py-0.5 text-[10px] text-[#f2ede6]/62">
+                              <span className="type-badge ml-2 rounded bg-[#1f1d1a] px-1.5 py-0.5 text-[#f2ede6]/62">
                                 Fixture
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[12px] text-[#f2ede6]/80">
+                          <td className="type-evidence-id px-4 py-3 tabular-nums text-[#f2ede6]/80">
                             {d.participatingAgents.length}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[12px] text-[#f2ede6]/80">
+                          <td className="type-evidence-id px-4 py-3 tabular-nums text-[#f2ede6]/80">
                             {roots.size}
                           </td>
                           <td className="px-4 py-3">
@@ -201,7 +201,7 @@ export default function OverviewPage() {
                           <td className="px-4 py-3">
                             <OutcomeBadge outcome={d.outcome} />
                           </td>
-                          <td className="px-4 py-3 font-mono text-[11px] text-[#f2ede6]/62">
+                          <td className="type-timestamp px-4 py-3 text-[#f2ede6]/62">
                             {formatRelativeTime(d.updatedAt)}
                           </td>
                         </tr>
@@ -216,7 +216,7 @@ export default function OverviewPage() {
             <div className="grid gap-5 lg:grid-cols-2">
               <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[15px] font-semibold text-[#f2ede6]">
+                  <h3 className="type-card-heading text-[#f2ede6]">
                     Unresolved Critical Dependencies
                   </h3>
                   <Link
@@ -237,7 +237,7 @@ export default function OverviewPage() {
                       <li key={`${dep.decisionId}-${dep.rootId}-${idx}`} className="flex items-start gap-2.5 py-2.5">
                         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a3d]" aria-hidden="true" />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-mono text-[12px] font-medium text-[#f2ede6]">
+                          <div className="type-evidence-id truncate font-medium text-[#f2ede6]">
                             {dep.label}
                           </div>
                           <div className="mt-0.5 text-[11.5px] text-[#f2ede6]/62">
@@ -252,7 +252,7 @@ export default function OverviewPage() {
 
               <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[15px] font-semibold text-[#f2ede6]">
+                  <h3 className="type-card-heading text-[#f2ede6]">
                     Recent Evidence Changes
                   </h3>
                   <Link href="/audit" className="text-[12px] font-medium text-[#ff8a3d] hover:underline">
@@ -266,10 +266,10 @@ export default function OverviewPage() {
                     {evidenceChanges.map((ev) => (
                       <li key={ev.id} className="py-2 text-[12px]">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-medium text-[#f2ede6]">
+                          <span className="type-audit-log font-medium text-[#f2ede6]">
                             {ev.type}
                           </span>
-                          <span className="font-mono text-[10.5px] text-[#f2ede6]/62">
+                          <span className="type-timestamp text-[#f2ede6]/62">
                             {formatRelativeTime(ev.timestamp)}
                           </span>
                         </div>

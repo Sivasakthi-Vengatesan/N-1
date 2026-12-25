@@ -30,7 +30,7 @@ export function TopNavigation({
           <Menu className="h-4 w-4" />
         </button>
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h1 className="truncate text-[14px] font-semibold text-[#f2ede6]">{title}</h1>
+          <h1 className="type-card-heading truncate text-[#f2ede6]">{title}</h1>
           {subtitle && (
             <span className="hidden truncate text-[12px] text-[#f2ede6]/62 sm:inline">{subtitle}</span>
           )}
@@ -52,7 +52,7 @@ export function TopNavigation({
         {rightSlot ?? (
           <Link
             href="/workspace"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#ff8a3d] px-2.5 py-1.5 text-[12px] font-medium text-[#101010] transition-colors hover:bg-[#ff9f5e]"
+            className="type-button inline-flex items-center gap-1.5 rounded-md bg-[#ff8a3d] px-2.5 py-1.5 text-[#101010] transition-colors hover:bg-[#ff9f5e]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">New Decision</span>

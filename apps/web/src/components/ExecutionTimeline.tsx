@@ -37,7 +37,7 @@ export function ExecutionTimeline({ steps }: { steps: ExecutionStepState[] }) {
                 <span className={`font-medium ${step.status === 'pending' ? 'text-[#f2ede6]/62' : 'text-[#f2ede6]'}`}>
                   {step.id}. {step.label}
                 </span>
-                <span className="font-mono text-[10px] text-[#f2ede6]/62 uppercase">{step.status}</span>
+                <span className="type-timestamp text-[#f2ede6]/62">{step.status}</span>
               </div>
               {step.detail && (
                 <div className="mt-0.5 truncate text-[11px] text-[#f2ede6]/62">{step.detail}</div>

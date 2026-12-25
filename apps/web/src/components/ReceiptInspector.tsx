@@ -26,7 +26,7 @@ export function ReceiptInspector({ result }: { result: ReceiptVerificationResult
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
         <div>
-          <div className="text-[11px] font-medium text-[#f2ede6]/62 uppercase tracking-wider">
+          <div className="text-[12px] font-medium text-[#f2ede6]/62">
             Verification result (individual checks — no single trust score)
           </div>
           <div className="mt-1 font-mono text-[14px] font-semibold text-[#f2ede6]">

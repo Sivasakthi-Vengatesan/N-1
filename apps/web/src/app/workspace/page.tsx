@@ -251,7 +251,7 @@ export default function DecisionWorkspacePage() {
           type="button"
           disabled={isRunning}
           onClick={() => void handleRunGuidedDemo()}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-3 text-[12px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+          className="type-button inline-flex h-8 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-3 text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           Run Guided Demo
@@ -338,7 +338,7 @@ export default function DecisionWorkspacePage() {
           <div className="grid gap-4 lg:grid-cols-[420px_1fr]">
             <form onSubmit={handleSubmitRequest} className="space-y-3.5 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
               <div className="flex items-center justify-between border-b border-[#f2ede6]/12 pb-2">
-                <h2 className="text-[15px] font-semibold text-[#f2ede6]">1. Decision Request</h2>
+                <h2 className="type-card-heading text-[#f2ede6]">1. Decision Request</h2>
                 <div className="inline-flex rounded border border-[#f2ede6]/16 bg-[#101010] p-0.5 text-[10.5px] font-mono">
                   <button
                     type="button"
@@ -424,7 +424,7 @@ export default function DecisionWorkspacePage() {
             </form>
 
             <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 space-y-4">
-              <h3 className="text-[15px] font-semibold text-[#f2ede6]">Investigation State</h3>
+              <h3 className="type-card-heading text-[#f2ede6]">Investigation State</h3>
               {activeDecision ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -480,7 +480,7 @@ export default function DecisionWorkspacePage() {
           <div className="space-y-4">
             <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[16px] font-semibold text-[#f2ede6]">2. Agent Discovery &amp; Execution Trace</h2>
+                <h2 className="type-section-heading text-[#f2ede6]">2. Agent Discovery &amp; Execution Trace</h2>
                 <div className="flex items-center gap-3 text-[11.5px] font-mono text-[#f2ede6]/65">
                   {lastExecMs !== null && (
                     <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {lastExecMs} ms</span>
@@ -530,20 +530,20 @@ export default function DecisionWorkspacePage() {
             {activeDecision && (
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Apparent agent agreement</div>
-                  <div className="mt-1 font-mono text-[18px] font-semibold text-[#f2ede6]">
+                  <div className="text-[12px] text-[#f2ede6]/62">Apparent agent agreement</div>
+                  <div className="type-resilience mt-1 text-[#f2ede6]">
                     {supportingAgentsCount} / {totalAgentsCount} ({totalAgentsCount > 0 ? Math.round((supportingAgentsCount / totalAgentsCount) * 100) : 0}%)
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Verified independent roots</div>
-                  <div className={`mt-1 font-mono text-[18px] font-semibold ${verifiedUniqueRootsCount < requiredMargin ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
+                  <div className="text-[12px] text-[#f2ede6]/62">Verified independent roots</div>
+                  <div className={`type-resilience mt-1 ${verifiedUniqueRootsCount < requiredMargin ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
                     {verifiedUniqueRootsCount}
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Shared dependencies detected</div>
-                  <div className={`mt-1 font-mono text-[18px] font-semibold ${activeDecision.graph.sharedRoots.length > 0 ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
+                  <div className="text-[12px] text-[#f2ede6]/62">Shared dependencies detected</div>
+                  <div className={`type-resilience mt-1 ${activeDecision.graph.sharedRoots.length > 0 ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
                     {activeDecision.graph.sharedRoots.length}
                   </div>
                 </div>
@@ -569,16 +569,16 @@ export default function DecisionWorkspacePage() {
                   <div className="mt-1 font-mono text-[14px] font-semibold text-[#ff8a3d]">{simResult.status}</div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Min cut-set size / R</div>
-                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f2ede6]">R = {simResult.resilienceMargin ?? '0 / N/A'}</div>
+                  <div className="text-[12px] text-[#f2ede6]/62">Min cut-set size / R</div>
+                  <div className="type-resilience mt-1 text-[#f2ede6]">R = {simResult.resilienceMargin ?? '0 / N/A'}</div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Contingencies survived</div>
-                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f2ede6]">{survivedPct}% ({simResult.survivingScenarios.length}/{simResult.testedScenarios.length})</div>
+                  <div className="text-[12px] text-[#f2ede6]/62">Contingencies survived</div>
+                  <div className="type-resilience mt-1 text-[#f2ede6]">{survivedPct}% ({simResult.survivingScenarios.length}/{simResult.testedScenarios.length})</div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[11px] text-[#f2ede6]/62">Critical dependencies</div>
-                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f87171]">{simResult.criticalDependencies.length}</div>
+                  <div className="text-[12px] text-[#f2ede6]/62">Critical dependencies</div>
+                  <div className="type-resilience mt-1 text-[#f87171]">{simResult.criticalDependencies.length}</div>
                 </div>
               </div>
             )}
