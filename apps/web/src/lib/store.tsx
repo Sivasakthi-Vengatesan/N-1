@@ -18,6 +18,10 @@ import {
   createReleaseReviewFixtureBundle,
   type ReleaseReviewFixtureBundle,
 } from './fixtures';
+import {
+  analyzeLiveGitHubRepository,
+  type LiveGitHubMetrics,
+} from './github-evidence';
 import { createInitialExecutionSteps } from './format';
 
 export type InferenceProviderId = 'mozilla-otari' | 'openrouter' | 'custom-https' | 'none';
@@ -62,6 +66,13 @@ interface N1StoreValue {
     request?: string;
     requiredMargin?: number;
   }) => Promise<DecisionRecord>;
+  runLiveGitHubAnalysis: (params: {
+    repoUrl: string;
+    ref?: string;
+    question?: string;
+    requiredMargin?: number;
+  }) => Promise<{ ok: true; record: DecisionRecord; metrics: LiveGitHubMetrics } | { ok: false; error: string }>;
+  liveGitHubMetrics: LiveGitHubMetrics | null;
   cancelActiveRun: () => void;
   acquireCandidateEvidence: (decisionId: string, candidateId: string) => Promise<{
     receipt: EvidenceReceipt;
@@ -117,6 +128,7 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
   const [candidateAgents, setCandidateAgents] = useState<CandidateAgent[]>([]);
   const [sampleInvalidReceipt, setSampleInvalidReceipt] = useState<EvidenceReceipt | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [liveGitHubMetrics, setLiveGitHubMetrics] = useState<LiveGitHubMetrics | null>(null);
   const [providerConfig, setProviderConfig] = useState<ProviderConfig>(DEFAULT_PROVIDER);
   const [settings, setSettings] = useState<VerificationSettings>(DEFAULT_SETTINGS);
   const fixtureBundleRef = useRef<ReleaseReviewFixtureBundle | null>(null);
@@ -172,6 +184,50 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
     };
     setAuditEvents((prev) => [full, ...prev].slice(0, 500));
   }, []);
+
+  const runLiveGitHubAnalysis = useCallback(
+    async (params: { repoUrl: string; ref?: string; question?: string; requiredMargin?: number }) => {
+      setIsRunning(true);
+      setLiveGitHubMetrics(null);
+      const res = await analyzeLiveGitHubRepository({
+        repoUrl: params.repoUrl,
+        ref: params.ref,
+        question: params.question,
+        requiredResilienceMargin: params.requiredMargin ?? settings.defaultResilienceMargin,
+      });
+      setIsRunning(false);
+      if (!res.ok) {
+        logAuditEvent({
+          type: 'RECEIPT_REJECTED',
+          result: 'ERROR',
+          summary: `Live GitHub analysis failed: ${res.error}`,
+          payload: { repoUrl: params.repoUrl, ref: params.ref },
+        });
+        return { ok: false as const, error: res.error };
+      }
+      const { decision, metrics, trustedKeys: liveKeys } = res.result;
+      setLiveGitHubMetrics(metrics);
+      setTrustedKeys((prev) => [...liveKeys, ...prev]);
+      setCandidateAgents([]);
+      setDecisions((prev) => [decision, ...prev]);
+      setActiveDecisionId(decision.id);
+      logAuditEvent({
+        type: 'EVIDENCE_RECEIVED',
+        parentExecutionId: decision.id,
+        result: 'OK',
+        summary: `Retrieved live GitHub evidence for ${metrics.repoFullName}@${metrics.resolvedCommitSha.slice(0, 10)} (${metrics.workflowRunsAnalysed} runs, ${metrics.jobsInspected} jobs, ${metrics.retrievalLatencyMs} ms).`,
+        payload: { repo: metrics.repoFullName, commitSha: metrics.resolvedCommitSha, rateRemaining: metrics.rateLimit.remaining },
+      });
+      logAuditEvent({
+        type: 'DECISION_EVALUATED',
+        parentExecutionId: decision.id,
+        result: decision.outcome === 'ALLOW' ? 'OK' : decision.outcome === 'QUARANTINE' ? 'WARN' : 'ERROR',
+        summary: `Live GitHub decision: ${decision.outcome} (R=${decision.contingency.resilienceMargin ?? 'N/A'}).`,
+      });
+      return { ok: true as const, record: decision, metrics };
+    },
+    [logAuditEvent, settings.defaultResilienceMargin],
+  );
 
   const cancelActiveRun = useCallback(() => {
     cancelledRef.current = true;
@@ -710,6 +766,8 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
         settings,
         setActiveDecisionId,
         runControlledFixtureAnalysis,
+        runLiveGitHubAnalysis,
+        liveGitHubMetrics,
         cancelActiveRun,
         acquireCandidateEvidence,
         recallEvidence,

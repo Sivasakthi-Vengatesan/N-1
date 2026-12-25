@@ -56,6 +56,8 @@ export default function DecisionWorkspacePage() {
     rankedCandidates,
     isRunning,
     runControlledFixtureAnalysis,
+    runLiveGitHubAnalysis,
+    liveGitHubMetrics,
     cancelActiveRun,
     acquireCandidateEvidence,
     logAuditEvent,
@@ -64,6 +66,11 @@ export default function DecisionWorkspacePage() {
   const [stage, setStage] = useState<StageId>('request');
   const [version, setVersion] = useState(1);
   const [downstreamStale, setDownstreamStale] = useState(false);
+
+  // Mode toggle: DEMO vs LIVE GITHUB
+  const [mode, setMode] = useState<'demo' | 'live'>('demo');
+  const [repoUrl, setRepoUrl] = useState('https://github.com/datahub-project/datahub');
+  const [gitRef, setGitRef] = useState('');
 
   // Request state (persists across stage navigation)
   const [title, setTitle] = useState('Release Review: @n1-demo/core v1.4.2');
@@ -118,8 +125,30 @@ export default function DecisionWorkspacePage() {
     }
   };
 
-  const handleSubmitRequest = (e: React.FormEvent) => {
+  const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'live') {
+      setRequestError(null);
+      setDownstreamStale(false);
+      setSelectedFailures([]);
+      setAppliedFailures([]);
+      setSelectedCutSet(null);
+      setStage('execute');
+      const res = await runLiveGitHubAnalysis({
+        repoUrl,
+        ref: gitRef.trim() || undefined,
+        question,
+        requiredMargin,
+      });
+      if (!res.ok) {
+        setRequestError(res.error);
+        setStage('request');
+        return;
+      }
+      setLastExecMs(res.metrics.retrievalLatencyMs);
+      setStage('evidence');
+      return;
+    }
     if (title.trim().length < 3 || question.trim().length < 8) {
       setRequestError('Provide a descriptive decision title and question (at least 8 characters).');
       return;
@@ -310,13 +339,44 @@ export default function DecisionWorkspacePage() {
             <form onSubmit={handleSubmitRequest} className="space-y-3.5 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
               <div className="flex items-center justify-between border-b border-[#f2ede6]/12 pb-2">
                 <h2 className="text-[15px] font-semibold text-[#f2ede6]">1. Decision Request</h2>
-                <span className="font-mono text-[10.5px] text-[#f2ede6]/55">v{version}</span>
+                <div className="inline-flex rounded border border-[#f2ede6]/16 bg-[#101010] p-0.5 text-[10.5px] font-mono">
+                  <button
+                    type="button"
+                    onClick={() => { setMode('demo'); setRequestError(null); }}
+                    className={`rounded px-2 py-0.5 ${mode === 'demo' ? 'bg-[#ff8a3d] text-[#101010] font-semibold' : 'text-[#f2ede6]/65'}`}
+                  >
+                    DEMO
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setMode('live'); setRequestError(null); }}
+                    className={`rounded px-2 py-0.5 ${mode === 'live' ? 'bg-[#4ade80] text-[#101010] font-semibold' : 'text-[#f2ede6]/65'}`}
+                  >
+                    LIVE GITHUB
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="ws-title" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Decision title</label>
-                <input id="ws-title" value={title} onChange={(e) => { setTitle(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 text-[12.5px] text-[#f2ede6]" />
-              </div>
+              {mode === 'live' ? (
+                <>
+                  <div>
+                    <label htmlFor="ws-repo" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Public GitHub repository URL</label>
+                    <input id="ws-repo" type="url" value={repoUrl} onChange={(e) => { setRepoUrl(e.target.value); markInputChanged(); }} placeholder="https://github.com/owner/repo" className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 font-mono text-[11.5px] text-[#f2ede6]" />
+                  </div>
+                  <div>
+                    <label htmlFor="ws-ref" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Branch, tag, or commit SHA <span className="text-[#f2ede6]/45">(blank = default branch)</span></label>
+                    <input id="ws-ref" value={gitRef} onChange={(e) => { setGitRef(e.target.value); markInputChanged(); }} placeholder="main or exact commit SHA" className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 font-mono text-[11.5px] text-[#f2ede6]" />
+                  </div>
+                  <p className="rounded border border-[#4ade80]/25 bg-[#4ade80]/8 px-2.5 py-2 text-[11px] leading-relaxed text-[#f2ede6]/80">
+                    Read-only public <code className="font-mono">api.github.com</code> analysis — zero GitHub token or LLM key required. Collecting-agent signatures are NOT issued by GitHub.
+                  </p>
+                </>
+              ) : (
+                <div>
+                  <label htmlFor="ws-title" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Decision title</label>
+                  <input id="ws-title" value={title} onChange={(e) => { setTitle(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 text-[12.5px] text-[#f2ede6]" />
+                </div>
+              )}
 
               <div>
                 <label htmlFor="ws-q" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Decision question</label>
@@ -382,8 +442,28 @@ export default function DecisionWorkspacePage() {
                     {activeDecision.outcomeReasons.join(' ')}
                   </p>
                   <EvidenceDiversityIndicator diversity={activeDecision.contingency.diversity} />
+                  {liveGitHubMetrics && !activeDecision.isControlledFixture && (
+                    <div className="rounded-lg border border-[#4ade80]/30 bg-[#101010] p-3 text-[11.5px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[#4ade80]">
+                        <span>LIVE GITHUB · {liveGitHubMetrics.repoFullName}</span>
+                        <a href={liveGitHubMetrics.commitUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                          {liveGitHubMetrics.resolvedCommitSha.slice(0, 10)} ↗
+                        </a>
+                      </div>
+                      <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] text-[#f2ede6]/75 sm:grid-cols-3">
+                        <div>Runs: {liveGitHubMetrics.workflowRunsAnalysed}</div>
+                        <div>Jobs: {liveGitHubMetrics.jobsInspected}</div>
+                        <div>Checks: {liveGitHubMetrics.checkRunsInspected}</div>
+                        <div>Pass/Fail/Pend: {liveGitHubMetrics.successfulChecks}/{liveGitHubMetrics.failedChecks}/{liveGitHubMetrics.pendingChecks}</div>
+                        <div>Latency: {liveGitHubMetrics.retrievalLatencyMs} ms</div>
+                        <div>API Quota: {liveGitHubMetrics.rateLimit.remaining ?? '—'}/{liveGitHubMetrics.rateLimit.limit ?? '—'}</div>
+                      </div>
+                    </div>
+                  )}
                   <p className="rounded border border-[#f2ede6]/12 bg-[#101010] px-3 py-2 text-[11px] text-[#f2ede6]/60">
-                    Controlled Scenario Notice: Uses real Web Crypto ECDSA P-256 receipt signing and zero-LLM deterministic graph/contingency engines — never represented as live internet traffic.
+                    {activeDecision.isControlledFixture
+                      ? 'Controlled Scenario Notice: Uses real Web Crypto ECDSA P-256 receipt signing and zero-LLM deterministic graph/contingency engines — never represented as live internet traffic.'
+                      : 'Live GitHub Notice: Receipts are signed by the collecting N−1 browser agent for local integrity — NOT issued by GitHub. Passing CI does not guarantee zero vulnerabilities.'}
                   </p>
                 </>
               ) : (

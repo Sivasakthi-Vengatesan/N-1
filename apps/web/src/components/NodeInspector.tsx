@@ -84,7 +84,21 @@ export function NodeInspector({
         {typeof m.observationMethod === 'string' &&
           row('Observation method', <code className="font-mono text-[11px]">{m.observationMethod}</code>)}
         {typeof m.sourceLocator === 'string' &&
-          row('Source locator', <code className="font-mono text-[11px]">{m.sourceLocator}</code>)}
+          row(
+            'Source locator',
+            m.sourceLocator.startsWith('https://github.com/') ? (
+              <a
+                href={m.sourceLocator}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[11px] text-[#ff8a3d] underline hover:text-[#ff9f5e]"
+              >
+                {m.sourceLocator}
+              </a>
+            ) : (
+              <code className="font-mono text-[11px]">{m.sourceLocator}</code>
+            ),
+          )}
         {typeof m.receiptId === 'string' &&
           row('Receipt ID', <code className="font-mono text-[11px]">{m.receiptId}</code>)}
         {typeof m.contentDigest === 'string' &&
