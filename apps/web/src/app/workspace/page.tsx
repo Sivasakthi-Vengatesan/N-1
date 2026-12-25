@@ -705,7 +705,7 @@ export default function DecisionWorkspacePage() {
                 )}
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">Run Stage 1 first to discover alternative verifier candidates.</p>
+              <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">{activeDecision && !activeDecision.isControlledFixture ? 'Both peer checks use GitHub. To resolve a shared dependency, obtain a separately signed build or test result outside GitHub. The live flow cannot admit that evidence automatically.' : 'Run Stage 1 first to discover alternative verifier candidates.'}</p>
             )}
             <div className="flex justify-between">
               <button type="button" onClick={() => setStage('stress')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Stress Test</button>

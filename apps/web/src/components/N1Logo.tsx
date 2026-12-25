@@ -1,8 +1,6 @@
-import Link from 'next/link';
-
 export function N1Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5 text-[#f2ede6] hover:text-[#ff8a3d] transition-colors">
+    <a href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/"} className="inline-flex items-center gap-2.5 text-[#f2ede6] hover:text-[#ff8a3d] transition-colors">
       <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#ff8a3d]/70 bg-[#ff8a3d]/10 font-mono text-[11px] font-semibold tracking-tight text-[#ff8a3d]">
         N−1
       </span>
@@ -14,6 +12,6 @@ export function N1Logo({ compact = false }: { compact?: boolean }) {
           </span>
         </span>
       )}
-    </Link>
+    </a>
   );
 }
