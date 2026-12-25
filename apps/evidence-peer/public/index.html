@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>N−1 Evidence Acquisition Peer</title>
+  <style>
+    body { margin:0; padding:32px; background:#101010; color:#f2ede6; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    h1 { font-size:20px; margin:0 0 6px; color:#ff8a3d; }
+    .sub { color:rgba(242,237,230,.65); margin-bottom:20px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    select, button { font:inherit; padding:8px 12px; border-radius:6px; border:1px solid rgba(242,237,230,.2); background:#161514; color:#f2ede6; cursor:pointer; }
+    button.primary { background:#ff8a3d; color:#101010; font-weight:700; border-color:#ff8a3d; }
+    pre { background:#161514; border:1px solid rgba(242,237,230,.16); border-radius:8px; padding:14px; overflow:auto; max-height:460px; font-size:11.5px; }
+    a { color:#ff8a3d; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>N−1 Evidence Acquisition Peer</h1>
+    <p class="sub">Executable Open Agentic Web peer (MVP Profile 0.3) · <a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./agent-network.json">agent-network.json</a></p>
+    <div class="row">
+      <select id="ver">
+        <option value="version-a">version-a (healthy)</option>
+        <option value="version-b" selected>version-b (hidden bug)</option>
+        <option value="version-c">version-c (repaired)</option>
+      </select>
+      <button id="btnCaps">Capabilities</button>
+      <button id="btnInspect">Inspect Metadata</button>
+      <button id="btnReceipt" class="primary">Issue Signed Receipt</button>
+    </div>
+    <pre id="out">Ready. Click an action above to invoke site-actions.js.</pre>
+  </div>
+  <script type="module">
+    import { siteActions } from './site-actions.js';
+    const out = document.getElementById('out');
+    const ver = document.getElementById('ver');
+    document.getElementById('btnCaps').onclick = async () => out.textContent = JSON.stringify(await siteActions.get_verification_capabilities(), null, 2);
+    document.getElementById('btnInspect').onclick = async () => out.textContent = JSON.stringify(await siteActions.inspect_release_manifest({ version: ver.value }), null, 2);
+    document.getElementById('btnReceipt').onclick = async () => out.textContent = JSON.stringify(await siteActions.issue_evidence_receipt({ version: ver.value }), null, 2);
+    window.addEventListener('message', async (ev) => {
+      if (!ev.data || ev.data.type !== 'n1-peer-action') return;
+      const fn = siteActions[ev.data.action];
+      if (!fn) return ev.source?.postMessage({ type: 'n1-peer-result', id: ev.data.id, ok: false, error: 'Action not allowlisted' }, ev.origin || '*');
+      const res = await fn(ev.data.params || {});
+      ev.source?.postMessage({ type: 'n1-peer-result', id: ev.data.id, ok: true, result: res }, ev.origin || '*');
+    });
+  </script>
+</body>
+</html>

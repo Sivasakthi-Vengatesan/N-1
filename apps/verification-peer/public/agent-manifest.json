@@ -1,20 +1,20 @@
 {
-  "profile": "wwaw-mvp-0.3",
-  "site": {
-    "id": "n1-verification-peer",
-    "name": "N−1 Independent Verification Peer",
-    "description": "Runs reproducible regression tests inside isolated sandboxes and emits signed evidence receipts with separate failure domains.",
-    "url": "https://verification-peer.nminus1.local"
-  },
+  "brand": "N−1 Independent Verification Peer",
   "networks": [
     {
-      "id": "independent-verification-peer-network",
-      "name": "Independent Verification Peer Network",
-      "definition": "/agent-network.json",
-      "frontAgent": "repro_test_agent",
-      "execution": "browser",
-      "capabilities": ["reproducible-regression-testing", "signed-evidence-receipt-issuance"],
-      "inferencePolicy": { "mode": "caller-byok", "shareApiKeysWithPeers": false }
+      "name": "independent_verification_peer",
+      "front_man": "repro_test_agent",
+      "hocon": "./agent-network.json",
+      "description": "Executable Open Agentic Web peer running an independently implemented boundary test suite against audited n1-release-fixture versions and emitting signed ECDSA P-256 receipts (MVP Profile 0.3).",
+      "tags": ["independent-verifier", "boundary-tests", "signed-receipts", "mvp-0.3"],
+      "sample_queries": [
+        "Execute independent boundary tests against n1-release-fixture version-b.",
+        "Return a signed contradictory evidence receipt if the defect fails."
+      ]
     }
-  ]
+  ],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "mock": false, "byok_router": "https://api.otari.ai/api/v1", "default_mode": "deterministic-zero-key" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Audited fixture execution only. Never executes arbitrary code from untrusted repositories." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "independent_verification_peer", "front_man": "repro_test_agent", "actions_module": "./site-actions.js" }
 }

@@ -1,12 +1,32 @@
 {
-  "networkId": "independent-verification-peer-network",
-  "profile": "wwaw-mvp-0.3",
-  "frontAgent": "repro_test_agent",
-  "agents": [
+  "metadata": {
+    "name": "independent_verification_peer",
+    "version": "1.0.0",
+    "profile": "worldwide-agentic-web-mvp/0.3",
+    "description": "Independent boundary test runner for n1-release-fixture with separate failure domain (fd:independent-peer).",
+    "license": "MIT"
+  },
+  "llm_config": { "model_name": "openai/gpt-4o-mini", "temperature": 0.0 },
+  "max_steps": 6,
+  "max_execution_seconds": 20,
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "N−1 Independent Verification Peer",
+      "trust_boundary_rules": "Only execute audited n1-release-fixture versions. Never execute arbitrary untrusted code or leak credentials."
+    }
+  },
+  "tools": [
     {
-      "id": "repro_test_agent",
-      "role": "Executes isolated reproducible build and regression checks and signs evidence receipts referencing independent CI roots.",
-      "tools": ["run_repro_test_suite", "issue_evidence_receipt"]
+      "name": "repro_test_agent",
+      "function": {
+        "description": "Runs independent boundary tests against controlled n1-release-fixture versions and signs SUPPORTS or CONTRADICTS receipts.",
+        "parameters": {
+          "type": "object",
+          "properties": { "version": { "type": "string", "enum": ["version-a", "version-b", "version-c"] } },
+          "required": ["version"]
+        }
+      },
+      "instructions": "Never discard contradictory failures. Sign receipts accurately with fd:independent-peer. {trust_boundary_rules}"
     }
   ]
 }

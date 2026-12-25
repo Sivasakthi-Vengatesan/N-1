@@ -1,20 +1,20 @@
 {
-  "profile": "wwaw-mvp-0.3",
-  "site": {
-    "id": "n1-evidence-peer",
-    "name": "N−1 Evidence Acquisition Peer",
-    "description": "Publishes grounded release metadata and registry attestation observations with signed N−1 v1.0.0 evidence receipts.",
-    "url": "https://evidence-peer.nminus1.local"
-  },
+  "brand": "N−1 Evidence Acquisition Peer",
   "networks": [
     {
-      "id": "evidence-acquisition-peer-network",
-      "name": "Evidence Acquisition Peer Network",
-      "definition": "/agent-network.json",
-      "frontAgent": "release_metadata_agent",
-      "execution": "browser",
-      "capabilities": ["release-metadata-lookup", "signed-evidence-receipt-issuance"],
-      "inferencePolicy": { "mode": "caller-byok", "shareApiKeysWithPeers": false }
+      "name": "evidence_acquisition_peer",
+      "front_man": "release_metadata_agent",
+      "hocon": "./agent-network.json",
+      "description": "Executable Open Agentic Web peer publishing release metadata inspection and signed N−1 v1.0.0 evidence receipts for controlled demonstration artifacts (MVP Profile 0.3).",
+      "tags": ["evidence-peer", "release-metadata", "signed-receipts", "mvp-0.3"],
+      "sample_queries": [
+        "Inspect release metadata for n1-release-fixture version-b.",
+        "Issue a signed N−1 evidence receipt referencing the primary CI root."
+      ]
     }
-  ]
+  ],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "mock": false, "byok_router": "https://api.otari.ai/api/v1", "default_mode": "deterministic-zero-key" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Read-only public peer serving controlled metadata and ECDSA P-256 signed receipts." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "evidence_acquisition_peer", "front_man": "release_metadata_agent", "actions_module": "./site-actions.js" }
 }

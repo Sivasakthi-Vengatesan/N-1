@@ -1,40 +1,53 @@
 {
-  "profile": "wwaw-mvp-0.3",
-  "site": {
-    "id": "n-minus-1-orchestrator",
-    "name": "N−1 Evidence Contingency Control",
-    "description": "Browser-native reliability infrastructure that validates signed evidence receipts, constructs provenance DAGs, performs N−1 contingency analysis, and ranks adversarial discovery candidates.",
-    "url": "https://nminus1.local",
-    "protocolExtensions": {
-      "n1EvidenceProtocol": "1.0.0",
-      "receiptSchema": "/schemas/evidence-receipt.schema.json"
-    }
-  },
+  "brand": "N−1 Evidence Contingency Control",
   "networks": [
     {
-      "id": "n1-orchestrator-network",
-      "name": "N−1 Orchestrator Network",
-      "definition": "/agent-network.json",
-      "frontAgent": "n1_orchestrator",
-      "execution": "browser",
-      "capabilities": [
-        "evidence-receipt-verification",
-        "provenance-dag-construction",
-        "n-minus-1-contingency-analysis",
-        "minimal-cut-set-computation",
-        "adversarial-candidate-ranking"
+      "name": "n1_contingency_control",
+      "front_man": "n1_orchestrator",
+      "hocon": "./agent-network.json",
+      "description": "Evidence contingency control for the Open Agentic Web: verifies signed evidence receipts, constructs typed provenance DAGs, runs zero-LLM N−1 contingency and minimal cut-set analysis, and ranks adversarial verifier candidates (MVP Profile 0.3).",
+      "tags": [
+        "reliability",
+        "contingency-analysis",
+        "provenance",
+        "minimal-cut-sets",
+        "open-agentic-web",
+        "mvp-0.3"
       ],
-      "inferencePolicy": {
-        "mode": "caller-byok",
-        "supportedProviders": ["mozilla-otari", "openrouter", "openai-compatible-https"],
-        "shareApiKeysWithPeers": false
-      },
-      "securityPolicy": {
-        "requireUserConsentForPeers": true,
-        "stripPrivateContextByDefault": true,
-        "maxRecursionDepth": 3,
-        "maxAgentInvocations": 12
-      }
+      "sample_queries": [
+        "Check whether five agents citing the same CI run constitute independent verification.",
+        "Run N−1 contingency analysis on https://github.com/datahub-project/datahub and list critical dependencies.",
+        "Validate an N−1 v1.0.0 signed evidence receipt across schema, signature, issuer, digest, expiry, and replay checks.",
+        "Discover a disjoint peer verifier to raise decision resilience from R=1 to R=2."
+      ]
     }
-  ]
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "default_mode": "deterministic-zero-key"
+  },
+  "allowed_peers": [
+    "https://sivasakthi-vengatesan.github.io",
+    "https://cocvn157.github.io",
+    "https://xgbtxy.github.io",
+    "https://citeguard-desk.netlify.app"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "Read-only public manifests and actions require explicit per-origin visitor consent. Inference API keys and private sly_data context are never forwarded to peer origins."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "n1_contingency_control",
+    "front_man": "n1_orchestrator",
+    "actions_catalog": "./actions.json",
+    "protocol_extension": {
+      "name": "n1-evidence-exchange",
+      "version": "1.0.0",
+      "schema": "./schemas/evidence-receipt.schema.json"
+    }
+  }
 }

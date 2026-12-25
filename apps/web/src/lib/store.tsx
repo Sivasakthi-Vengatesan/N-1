@@ -667,7 +667,7 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
       providerConfig.provider === 'openrouter'
         ? 'https://openrouter.ai/api/v1/models'
         : providerConfig.provider === 'mozilla-otari'
-          ? 'https://api.otari.mozilla.org/v1/models'
+          ? 'https://api.otari.ai/api/v1/models'
           : providerConfig.endpointUrl.trim();
     if (!baseUrl.startsWith('https://')) {
       setProviderConfig((prev) => ({

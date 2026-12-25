@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T07:48:02.052Z",
+  "generatedAt": "2026-12-25T08:01:59.107Z",
   "scenarioCount": 120,
   "methods": [
     {
@@ -10,10 +10,10 @@
       "abstained": 0,
       "extraCalls": 0,
       "repairsSucceeded": 0,
-      "elapsedMs": 0.4605999999996584,
+      "elapsedMs": 0.5525999999997566,
       "falseApprovalRate": 1,
       "falseRejectionRate": 0,
-      "avgLatencyMs": 0.0038
+      "avgLatencyMs": 0.0046
     },
     {
       "method": "Provenance-Aware Voting",
@@ -23,10 +23,10 @@
       "abstained": 84,
       "extraCalls": 0,
       "repairsSucceeded": 0,
-      "elapsedMs": 1.3062999999981457,
+      "elapsedMs": 1.6042999999995118,
       "falseApprovalRate": 0.143,
       "falseRejectionRate": 0.333,
-      "avgLatencyMs": 0.0109
+      "avgLatencyMs": 0.0134
     },
     {
       "method": "N−1 Without Repair",
@@ -36,10 +36,10 @@
       "abstained": 60,
       "extraCalls": 0,
       "repairsSucceeded": 0,
-      "elapsedMs": 63.187199999998484,
+      "elapsedMs": 72.50859999999943,
       "falseApprovalRate": 0,
       "falseRejectionRate": 0.333,
-      "avgLatencyMs": 0.5266
+      "avgLatencyMs": 0.6042
     },
     {
       "method": "N−1 With Repair",
@@ -49,10 +49,10 @@
       "abstained": 48,
       "extraCalls": 12,
       "repairsSucceeded": 12,
-      "elapsedMs": 66.5684999999994,
+      "elapsedMs": 68.4822999999983,
       "falseApprovalRate": 0,
       "falseRejectionRate": 0,
-      "avgLatencyMs": 0.5547
+      "avgLatencyMs": 0.5707
     }
   ]
 }
