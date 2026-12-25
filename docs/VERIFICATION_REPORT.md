@@ -1,35 +1,46 @@
 # N−1 Final Verification Report
 
-Updated: 2026-12-25 · Repository: https://github.com/Sivasakthi-Vengatesan/N-1
+Updated: 2026-12-25 · Repository: https://github.com/Sivasakthi-Vengatesan/N-1 · Commit: `6b321ee`
 
-## Live Public HTTPS Deployments (Verified HTTP 200, `Access-Control-Allow-Origin: *`)
-- **Public landing & manifests**: https://sivasakthi-vengatesan.github.io/N-1/ (`86,066 B`, `ACAO: *`)
-  - `agent-manifest.json`: https://sivasakthi-vengatesan.github.io/N-1/agent-manifest.json (`2,067 B`, `ACAO: *`)
-  - `agent-network.json`: https://sivasakthi-vengatesan.github.io/N-1/agent-network.json (`5,720 B`, `ACAO: *`)
-  - `links.json`: https://sivasakthi-vengatesan.github.io/N-1/links.json (`577 B`, `ACAO: *`)
-  - `actions.json`: https://sivasakthi-vengatesan.github.io/N-1/actions.json (`1,688 B`, `ACAO: *`)
-  - Receipt schema: https://sivasakthi-vengatesan.github.io/N-1/schemas/evidence-receipt.schema.json (`2,752 B`, `ACAO: *`)
-- **Executable Evidence Acquisition Peer**: https://sivasakthi-vengatesan.github.io/N-1/evidence-peer/ (`3,082 B`, `site-actions.js`: `4,102 B`, `ACAO: *`)
-- **Executable Independent Verification Peer**: https://sivasakthi-vengatesan.github.io/N-1/verification-peer/ (`3,139 B`, `site-actions.js`: `4,733 B`, `ACAO: *`)
+## Live Public HTTPS Deployments (GitHub Pages, `https_enforced: true`, `ACAO: *`)
+- **Main landing, manifests & official runtime**: https://sivasakthi-vengatesan.github.io/N-1/
+  - `agent-manifest.json`: https://sivasakthi-vengatesan.github.io/N-1/agent-manifest.json
+  - `agent-network.json`: https://sivasakthi-vengatesan.github.io/N-1/agent-network.json
+  - `links.json`: https://sivasakthi-vengatesan.github.io/N-1/links.json
+  - `actions.json`: https://sivasakthi-vengatesan.github.io/N-1/actions.json
+  - Receipt schema: https://sivasakthi-vengatesan.github.io/N-1/schemas/evidence-receipt.schema.json
+  - Vendored unmodified official browser runtime (Apache 2.0): https://sivasakthi-vengatesan.github.io/N-1/runtime/
+- **Executable Evidence Acquisition Peer**: https://sivasakthi-vengatesan.github.io/N-1/evidence-peer/
+- **Executable Independent Verification Peer**: https://sivasakthi-vengatesan.github.io/N-1/verification-peer/
 
-## CI & Deployment Runs (GitHub Actions)
-- **N-1 CI (`51753028193`)**: `completed success` (48s) — `npm ci`, `npm test` (11/11 suites, 40/40 tests), `tsc --noEmit`, `next build` (15/15 routes).
-- **Deploy GitHub Pages (`51753130825`)**: `completed success` (22s) — `https_enforced: true`.
+## GitHub Actions CI, Deployment & Conformance Runs
+- **N−1 CI (`51755971361`)**: `completed success` (53s) — `npm ci`, `npm test` (11/11 suites, 42/42 tests), `npm run typecheck`, `npm run build` (15/15 routes).
+- **Deploy GitHub Pages (`51755971338`)**: `completed success` (25s) — deployed commit `6b321ee`.
+- **Open Agentic Web Conformance Check (`51756146752`)**: ran unmodified official `cognizant-ai-labs/agentic-web/conformance/check_site.mjs` (`--files-only --json`) on Ubuntu + Node 22.
+  - Artifact: https://github.com/Sivasakthi-Vengatesan/N-1/actions/runs/51756146752
+  - **Main site**: **22/22 file checks `pass`** (`S1`, `S2`, `M1`–`M5`, `L1`, `N1`–`N12`, `F1`, `R1`). Overall CLI result reported `FAIL` solely because `--files-only` skips the Chrome page checks (`P1`–`P6`).
+  - **Evidence Acquisition Peer**: **22/22 file checks `pass`**. Overall CLI result reported `FAIL` solely because `--files-only` skips `P1`–`P6`.
+  - **Independent Verification Peer**: **22/22 file checks `pass`**. Overall CLI result reported `FAIL` solely because `--files-only` skips `P1`–`P6`.
+- Earlier conformance run `51755278868` (commit `4a0cdc0`) caught `N10 network.grounded: review` because `actions.agentTools` was missing; fixed in `6b321ee` and re-verified `22/22 pass` in `51756146752`.
 
-## Status Checklist (Strict Honest Reporting)
+## Requirement-by-Requirement Status Checklist
 
 | Requirement | Status | Evidence / Remaining Limitation |
 |---|---|---|
-| Live official MVP Profile 0.3 spec & schema alignment | **PASSED** | `brand`, `networks[].front_man`, `hocon`, `llm_router.base_url = https://api.otari.ai/api/v1`, `agent_mcp`, Neuro SAN resolved `agent-network.json` |
-| Public HTTPS deployment of manifests + both executable peer sites | **PASSED** | 12/12 live GitHub Pages URLs returned `200` with `ACAO: *`. *(Note: both peers share origin `sivasakthi-vengatesan.github.io` under distinct subpaths; full separate-domain isolation requires deploying each peer to its own Vercel/Netlify site.)* |
-| Zero `.local` URLs in active manifests/fixtures | **PASSED** | All replaced with `https://sivasakthi-vengatesan.github.io/N-1/...` |
-| Cross-origin peer bridge & strict origin/requestId/schema validation | **PASSED (unit)** | `apps/web/src/lib/peer-bridge.ts` + `tests/peer-bridge.test.ts` |
-| Pinned publisher-to-signing-key trust (never auto-trust attached keys) | **PASSED (unit)** | `verifyPeerReceiptWithPinnedTrust()` rejects self-asserted unpinned keys (`UNTRUSTED_SIGNING_KEY`) and enforces `origin → publisherId` bindings |
-| `n1-release-fixture` (`version-a`, `version-b` hidden bug, `version-c`) + 5-agent false consensus | **PASSED** | `tests/n1-release-fixture.test.ts`: Version B approves 5/5 under majority, quarantined `R=1` by N−1, then blocked by signed contradictory peer receipt |
-| Live GitHub REST API evidence integration | **PASSED** | `tests/github-evidence.test.ts` + live probe against `datahub-project/datahub` (`200`, immutable SHA, canonical roots) |
+| Official MVP Profile 0.3 file conformance (`S1`–`R1`) | **PASSED** | Run `51756146752`: **22/22 file checks `pass`** on all three deployed HTTPS URLs using unmodified `conformance/check_site.mjs` |
+| Vendored official `agentic-web` browser runtime (Apache 2.0) | **PASSED** | Unmodified `skills/agentify-website/runtime/` vendored into `apps/web/public/runtime/` with `LICENSE.txt` preserved and attributed in `docs/REFERENCES.md` |
+| Hardened cross-origin peer bridge (`peer-bridge.ts`) | **PASSED (unit)** | `crypto.getRandomValues` request IDs, `validatePeerManifest()`, exact origin & `event.source` validation, replay guard, claim-scope binding, `PINNED_PUBLISHER` vs `EPHEMERAL_SESSION_KEY` trust tiers (`tests/peer-bridge.test.ts`) |
+| Live peer wiring without silent fixture fallback (`store.tsx`) | **PASSED** | `acquireLivePeerEvidence()` validates manifest, invokes deployed peer via iframe bridge, binds expected publisher by endpoint path (not self-asserted receipt), keeps ephemeral keys as `SELF_DECLARED`, and returns error on failure without falling back to `bundle.issueRepairReceipt()` |
+| Peer `postMessage` origin & action allowlist hardening | **PASSED** | Both `apps/evidence-peer/public/index.html` and `apps/verification-peer/public/index.html` enforce explicit origin allowlist, `requestId` regex, `Object.hasOwn` action allowlist, and `try/catch` error responses (no `'*'` targetOrigin fallback) |
+| CSP `frame-src` restriction (`next.config.ts`) | **PASSED** | Added `frame-src 'self' https://sivasakthi-vengatesan.github.io` |
+| Zero `.local` URLs in active manifests/fixtures | **PASSED** | All point to `https://sivasakthi-vengatesan.github.io/N-1/...` |
+| Adversarial security unit suite (`tests/security.test.ts` + `peer-bridge.test.ts`) | **PASSED** | Oversized receipts, revoked keys/receipts, conflicting `receiptId`, missing/self-ref parents, circular derivation graphs (`BLOCK`), unsafe URLs, prompt injection, secret redaction, TOCTOU action gate, XSS sanitization, rate limits, unreachable/timeout peers, spoofed `event.source`, replayed IDs, fake publisher IDs, expired receipts |
+| `n1-release-fixture` (`version-a`, `version-b` bug, `version-c`) + 5-agent false consensus | **PASSED** | `tests/n1-release-fixture.test.ts` |
+| Live GitHub REST API evidence integration | **PASSED** | `tests/github-evidence.test.ts` + verified read-only probe against `datahub-project/datahub` (`200`, immutable SHA) |
 | 500-case brute-force solver proof & 120-scenario benchmark | **PASSED** | 500/500 exact matches (0 mismatches); 120 scenarios: Majority 84 FA / 0 FR / 0 Abs; Prov-Vote 12 FA / 12 FR / 84 Abs; N−1 no repair 0 FA / 12 FR / 60 Abs; N−1 with repair 0 FA / 0 FR / 48 Abs, 12/12 repaired |
-| Third-party manifest & resolved network retrieval | **PASSED** | Live HTTP 200 valid JSON for Open Agentic Guard, MeshWeave Studio, CiteGuard Desk. Live third-party action execution remains **UNVERIFIED** |
-| Next.js interactive workspace (`/workspace`, `/evaluation`, `/verify`) hosted on Vercel/Netlify | **UNVERIFIED** | Builds & runs cleanly locally (`next build` 15/15); GitHub Pages hosts static landing + peers, not the Node/Next.js SSR app |
-| Official vendored WWAW/`nsdeploy` browser runtime & `conformance/check_site.mjs` run | **UNVERIFIED** | Official files located at `cognizant-ai-labs/agentic-web/skills/agentify-website/runtime/` and `conformance/check_site.mjs`; not yet vendored or executed against deployed URLs |
-| Live browser E2E & visual QA screenshots | **UNVERIFIED** | Blocked locally until Chrome remote debugging (`chrome://inspect/#remote-debugging`) is enabled |
+| Third-party manifest & resolved network retrieval | **PASSED** | Live HTTP 200 valid JSON for Open Agentic Guard, MeshWeave Studio, CiteGuard Desk. Live action invocation remains **UNVERIFIED** |
+| Official page-check conformance (`P1`–`P6`, headless Chrome) | **UNVERIFIED** | Run `51756146752` used `--files-only`; full page check requires Chromium executing the interactive chat runtime (plus Otari API key for `P2`) |
+| Full Next.js SSR interactive app hosted on separate HTTPS origin (Vercel/Netlify) | **UNVERIFIED** | Builds & passes locally (`next build` 15/15); Vercel/Netlify CLIs are not installed locally, so GitHub Pages serves static landing, manifests, runtime, and both peers on one origin under distinct subpaths |
+| Pinned production publisher signing keys for static peers | **UNVERIFIED** | Static Pages peers generate ephemeral Web Crypto session keys (no private keys embedded in public JS); receipts are explicitly labeled `EPHEMERAL_SESSION_KEY` / `SELF_DECLARED` rather than falsely claiming verified publisher identity |
+| Real browser E2E experiment (`Version A → B → C`) & screenshots | **UNVERIFIED** | Blocked locally because Chrome remote debugging (`DevToolsActivePort`) is disabled |
 | Live cloud BYOK LLM inference (OpenRouter / Otari) | **UNVERIFIED** | Requires user-supplied API key in `/settings` (zero Ollama / local LLM used anywhere) |
