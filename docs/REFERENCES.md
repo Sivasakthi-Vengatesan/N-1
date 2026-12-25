@@ -8,6 +8,7 @@ N−1 is an **original clean-room implementation** combining reliability enginee
 | [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) | Elastic License 2.0 (ELv2) | Agent observability, structured execution timelines, evaluation dashboards | None |
 | [eprogressing/citeguard](https://github.com/eprogressing/citeguard) | Apache License 2.0 | Cryptographic evidence provenance, tamper-evident receipts, cross-origin verification | None |
 | [xgbtxy/open-agentic-guard](https://github.com/xgbtxy/open-agentic-guard) | MIT License | Prompt-injection pattern inspection, credential isolation, fail-closed policies | None |
+| [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (`skills/agentify-website/runtime/`, from nsdeploy `53a787c`) | Apache License 2.0 | Open Agentic Web browser runtime, action transport, BYOK router integration | Unmodified runtime vendored into `apps/web/public/runtime/` with `LICENSE.txt` preserved |
 | [TUPRAM/Claim-Graph](https://github.com/TUPRAM/Claim-Graph) | Unverified (not publicly indexed at review time) | Claim/evidence/counterclaim graph modeling and missing-evidence display | None |
 | [szilagyib/RAMSey](https://github.com/szilagyib/RAMSey) | Unverified (not publicly indexed at review time) | Fault-tree analysis, minimal cut-set enumeration, browser-based deterministic solvers | None |
 | [marsone507-jpg/quorumbus](https://github.com/marsone507-jpg/quorumbus) | Unverified (not publicly indexed at review time) | Adversarial review, decision validation gates, human approval flows | None |

@@ -16,6 +16,7 @@ export default function AgentDiscoveryPage() {
     activeDecision,
     rankedCandidates,
     acquireCandidateEvidence,
+    acquireLivePeerEvidence,
     runControlledFixtureAnalysis,
     isRunning,
     settings,
@@ -25,6 +26,8 @@ export default function AgentDiscoveryPage() {
   const [selectedCandidate, setSelectedCandidate] = useState<RankedCandidate | null>(null);
   const [consentTarget, setConsentTarget] = useState<RankedCandidate | null>(null);
   const [acquiring, setAcquiring] = useState(false);
+  const [livePeerVersion, setLivePeerVersion] = useState<'version-a' | 'version-b' | 'version-c'>('version-b');
+  const [livePeerStatus, setLivePeerStatus] = useState<string | null>(null);
 
   const selected =
     selectedCandidate
@@ -221,10 +224,52 @@ export default function AgentDiscoveryPage() {
                     className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-medium text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    {acquiring ? 'Acquiring & validating…' : 'Acquire Evidence'}
+                    {acquiring ? 'Acquiring & validating…' : 'Acquire Evidence (Demo Fixture)'}
                   </button>
+                  <div className="space-y-2 border-t border-[#f2ede6]/12 pt-3">
+                    <div className="text-[11px] font-medium text-[#4ade80]">Live Peer Bridge (HTTPS)</div>
+                    <div className="flex gap-1.5">
+                      <select
+                        value={livePeerVersion}
+                        onChange={(e) => setLivePeerVersion(e.target.value as 'version-a' | 'version-b' | 'version-c')}
+                        aria-label="Fixture version for live peer verification"
+                        className="h-8 flex-1 rounded border border-[#f2ede6]/16 bg-[#101010] px-2 font-mono text-[11px] text-[#f2ede6]"
+                      >
+                        <option value="version-a">version-a (healthy)</option>
+                        <option value="version-b">version-b (hidden bug)</option>
+                        <option value="version-c">version-c (repaired)</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={acquiring}
+                        onClick={async () => {
+                          setAcquiring(true);
+                          setLivePeerStatus('Contacting deployed verification peer over HTTPS…');
+                          const res = await acquireLivePeerEvidence(activeDecision.id, {
+                            peerUrl: 'https://sivasakthi-vengatesan.github.io/N-1/verification-peer/',
+                            artifactVersion: livePeerVersion,
+                            userConsented: true,
+                          });
+                          setAcquiring(false);
+                          setLivePeerStatus(
+                            res.ok
+                              ? `${res.trustTier} · ${res.receipt.proposition.polarity} · ${res.note}`
+                              : `FAILED (no fallback): ${res.error}`,
+                          );
+                        }}
+                        className="h-8 rounded border border-[#4ade80]/50 bg-[#4ade80]/15 px-2.5 text-[11px] font-semibold text-[#4ade80] hover:bg-[#4ade80]/25 disabled:opacity-50"
+                      >
+                        Invoke Live Peer
+                      </button>
+                    </div>
+                    {livePeerStatus && (
+                      <p className="rounded border border-[#f2ede6]/12 bg-[#101010] p-2 font-mono text-[10.5px] leading-relaxed text-[#f2ede6]/80">
+                        {livePeerStatus}
+                      </p>
+                    )}
+                  </div>
                   <p className="text-[10.5px] text-[#f2ede6]/62">
-                    Opens an explicit consent dialog before external contact. Predicted improvement is verified strictly after receipt validation.
+                    Live Peer Bridge invokes the deployed verification peer without fixture fallback. Static-peer ephemeral keys are marked <code>SELF_DECLARED</code>.
                   </p>
                 </div>
               </aside>

@@ -1,0 +1,50 @@
+name: Open Agentic Web Conformance Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/public/**'
+      - 'apps/evidence-peer/public/**'
+      - 'apps/verification-peer/public/**'
+      - '.github/workflows/conformance.yml'
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Clone official unmodified Cognizant agentic-web repository
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git /tmp/agentic-web
+
+      - name: Run official conformance checker (files-only) against all three deployed HTTPS URLs
+        run: |
+          mkdir -p conformance-reports
+          set +e
+          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/ --files-only --json > conformance-reports/main.json 2> conformance-reports/main.err
+          echo "main exit=$?"
+          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/evidence-peer/ --files-only --json > conformance-reports/evidence-peer.json 2> conformance-reports/evidence-peer.err
+          echo "evidence-peer exit=$?"
+          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/verification-peer/ --files-only --json > conformance-reports/verification-peer.json 2> conformance-reports/verification-peer.err
+          echo "verification-peer exit=$?"
+          ls -la conformance-reports
+          exit 0
+
+      - name: Print summary of conformance outputs
+        run: |
+          for f in conformance-reports/*.json conformance-reports/*.err; do
+            echo "=== $f ==="
+            head -c 3000 "$f" || true
+            echo ""
+          done
+
+      - name: Upload unmodified conformance reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-conformance-reports
+          path: conformance-reports/

@@ -39,13 +39,34 @@
     document.getElementById('btnCaps').onclick = async () => out.textContent = JSON.stringify(await siteActions.get_verification_capabilities(), null, 2);
     document.getElementById('btnInspect').onclick = async () => out.textContent = JSON.stringify(await siteActions.inspect_release_manifest({ version: ver.value }), null, 2);
     document.getElementById('btnReceipt').onclick = async () => out.textContent = JSON.stringify(await siteActions.issue_evidence_receipt({ version: ver.value }), null, 2);
+    const ALLOWED_ORIGINS = new Set([
+      location.origin,
+      'https://sivasakthi-vengatesan.github.io',
+      'http://localhost:3000',
+      'http://localhost:3101',
+      'http://127.0.0.1:3000',
+      'http://127.0.0.1:3101',
+    ]);
+    const REQ_ID_RE = /^[A-Za-z0-9._-]{4,128}$/;
     window.addEventListener('message', async (ev) => {
       if (!ev.data || ev.data.type !== 'n1-peer-action') return;
-      const requestId = String(ev.data.requestId || '');
-      const fn = siteActions[ev.data.action];
-      if (!fn) return ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: false, error: 'Action not allowlisted' }, ev.origin || '*');
-      const res = await fn(ev.data.params || {});
-      ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: true, result: res }, ev.origin || '*');
+      if (!ev.origin || !ALLOWED_ORIGINS.has(ev.origin)) return;
+      const requestId = typeof ev.data.requestId === 'string' ? ev.data.requestId : '';
+      if (!REQ_ID_RE.test(requestId)) {
+        ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: false, error: 'Invalid requestId format' }, ev.origin);
+        return;
+      }
+      const action = typeof ev.data.action === 'string' ? ev.data.action : '';
+      if (!Object.hasOwn(siteActions, action)) {
+        ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: false, error: 'Action not allowlisted' }, ev.origin);
+        return;
+      }
+      try {
+        const res = await siteActions[action](ev.data.params && typeof ev.data.params === 'object' ? ev.data.params : {});
+        ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: true, result: res }, ev.origin);
+      } catch (err) {
+        ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: false, error: err instanceof Error ? err.message : 'Peer execution failed' }, ev.origin);
+      }
     });
   </script>
 </body>

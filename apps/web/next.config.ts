@@ -9,6 +9,7 @@ const cspHeader = [
   "img-src 'self' data: blob: https://images.higgs.ai",
   "media-src 'self' blob: https://d8j0ntlcm91z4.cloudfront.net https://d2ol7oe51mr4n9.cloudfront.net",
   "connect-src 'self' https://api.github.com https://cdn.jsdelivr.net https://openrouter.ai https://api.otari.ai https://cocvn157.github.io https://xgbtxy.github.io https://citeguard-desk.netlify.app https://*.cloudfront.net https://images.higgs.ai",
+  "frame-src 'self' https://sivasakthi-vengatesan.github.io",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",

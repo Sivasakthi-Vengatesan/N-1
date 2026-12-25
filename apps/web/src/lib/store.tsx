@@ -22,6 +22,12 @@ import {
   analyzeLiveGitHubRepository,
   type LiveGitHubMetrics,
 } from './github-evidence';
+import {
+  invokePeerActionViaFrame,
+  validatePeerManifest,
+  verifyPeerReceiptWithPinnedTrust,
+  type KeyTrustTier,
+} from './peer-bridge';
 import { createInitialExecutionSteps } from './format';
 
 export type InferenceProviderId = 'mozilla-otari' | 'openrouter' | 'custom-https' | 'none';
@@ -79,6 +85,13 @@ interface N1StoreValue {
     repairEffective: boolean;
     note: string;
   } | null>;
+  acquireLivePeerEvidence: (
+    decisionId: string,
+    options: { peerUrl: string; artifactVersion: 'version-a' | 'version-b' | 'version-c'; userConsented: boolean },
+  ) => Promise<
+    | { ok: true; receipt: EvidenceReceipt; trustTier: KeyTrustTier; requestId?: string; note: string }
+    | { ok: false; error: string }
+  >;
   recallEvidence: (targetId: string) => void;
   updateProviderConfig: (patch: Partial<ProviderConfig>) => void;
   testProviderConnection: () => Promise<void>;
@@ -497,9 +510,10 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
         agentId: candidate.id,
         parentExecutionId: decisionId,
         result: 'OK',
-        summary: `Invoked ${candidate.name} (${candidate.capability}).`,
+        summary: `[Controlled Demo Fixture] Invoked ${candidate.name} (${candidate.capability}).`,
       });
 
+      // Strictly for Controlled Demo Mode — live peer repair uses acquireLivePeerEvidence().
       const receipt = await bundle.issueRepairReceipt(candidateId);
       const verification = await verifyEvidenceReceipt(receipt, {
         trustedKeys: bundle.trustedKeys,
@@ -613,6 +627,164 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
       return { receipt: verifiedReceipt, repairEffective, note };
     },
     [decisions, logAuditEvent],
+  );
+
+  /**
+   * Live cross-origin peer evidence acquisition via the deployed iframe postMessage bridge.
+   * NEVER silently falls back to fixture-generated receipts on failure.
+   * Ephemeral session keys returned by static peers are tagged EPHEMERAL_SESSION_KEY / SELF_DECLARED
+   * and are never misrepresented as verified pinned publisher identities.
+   */
+  const acquireLivePeerEvidence = useCallback(
+    async (
+      decisionId: string,
+      options: { peerUrl: string; artifactVersion: 'version-a' | 'version-b' | 'version-c'; userConsented: boolean },
+    ) => {
+      const target = decisions.find((d) => d.id === decisionId);
+      if (!target) return { ok: false as const, error: `Decision ${decisionId} not found.` };
+      if (!options.userConsented) {
+        logAuditEvent({
+          type: 'CONSENT_DENIED',
+          parentExecutionId: decisionId,
+          result: 'WARN',
+          summary: `Consent denied for live peer invocation to ${options.peerUrl}.`,
+        });
+        return { ok: false as const, error: 'Explicit visitor consent is required before invoking an external peer.' };
+      }
+
+      const normalizedUrl = options.peerUrl.endsWith('/') ? options.peerUrl : `${options.peerUrl}/`;
+      let peerOrigin: string;
+      try {
+        peerOrigin = new URL(normalizedUrl).origin;
+      } catch {
+        return { ok: false as const, error: `Invalid peer URL: ${options.peerUrl}` };
+      }
+
+      // 1. Fetch & validate remote peer manifest before opening the iframe bridge
+      try {
+        const manifestRes = await fetch(`${normalizedUrl}agent-manifest.json`, { method: 'GET' });
+        if (!manifestRes.ok) {
+          throw new Error(`Manifest fetch returned HTTP ${manifestRes.status}`);
+        }
+        const manifestJson = await manifestRes.json();
+        const manifestCheck = validatePeerManifest(manifestJson);
+        if (!manifestCheck.valid) {
+          const msg = `Peer manifest rejected: ${manifestCheck.errors.join('; ')}`;
+          logAuditEvent({ type: 'RECEIPT_REJECTED', parentExecutionId: decisionId, result: 'ERROR', summary: msg });
+          return { ok: false as const, error: msg };
+        }
+      } catch (err) {
+        const msg = `Live peer discovery failed for ${normalizedUrl}: ${err instanceof Error ? err.message : 'network error'}. No fixture fallback used.`;
+        logAuditEvent({ type: 'RECEIPT_REJECTED', parentExecutionId: decisionId, result: 'ERROR', summary: msg });
+        return { ok: false as const, error: msg };
+      }
+
+      logAuditEvent({
+        type: 'CONSENT_GRANTED',
+        parentExecutionId: decisionId,
+        result: 'OK',
+        summary: `Consented to live peer action get_evidence_receipt on ${normalizedUrl} (${options.artifactVersion}).`,
+      });
+
+      // 2. Invoke live peer action via hardened iframe postMessage bridge
+      const invokeRes = await invokePeerActionViaFrame(
+        normalizedUrl,
+        'get_evidence_receipt',
+        { version: options.artifactVersion },
+        { userConsented: true, timeoutMs: settings.timeoutSeconds * 1000 },
+      );
+
+      if (!invokeRes.ok || !invokeRes.result || typeof invokeRes.result !== 'object') {
+        const msg = `Live peer invocation failed: ${invokeRes.error ?? 'empty response'}. No fixture fallback used.`;
+        logAuditEvent({ type: 'RECEIPT_REJECTED', parentExecutionId: decisionId, result: 'ERROR', summary: msg });
+        return { ok: false as const, error: msg };
+      }
+
+      const resultObj = invokeRes.result as { ok?: boolean; error?: string; receipt?: EvidenceReceipt; publicJwk?: JsonWebKey };
+      if (!resultObj.ok || !resultObj.receipt) {
+        const msg = `Peer returned error or missing receipt: ${resultObj.error ?? 'missing receipt'}.`;
+        logAuditEvent({ type: 'RECEIPT_REJECTED', parentExecutionId: decisionId, result: 'ERROR', summary: msg });
+        return { ok: false as const, error: msg };
+      }
+
+      // 3. Verify receipt with pinned-key registry (expected publisher determined by peer endpoint, NOT self-asserted receipt!)
+      const expectedPublisher = normalizedUrl.includes('/verification-peer')
+        ? 'pub:independent-verification-peer'
+        : normalizedUrl.includes('/evidence-peer')
+          ? 'pub:evidence-acquisition-peer'
+          : '';
+      const trustCheck = await verifyPeerReceiptWithPinnedTrust(
+        resultObj.receipt,
+        peerOrigin,
+        {
+          originBindings: expectedPublisher ? { [peerOrigin]: expectedPublisher } : {},
+          keys: trustedKeys,
+        },
+        resultObj.publicJwk,
+        {
+          allowEphemeralSessionKey: true,
+          expectedClaimScope: `n1-release-fixture:${options.artifactVersion}`,
+        },
+      );
+
+      if (!trustCheck.accepted || !trustCheck.receipt) {
+        const msg = `Live peer receipt rejected: ${trustCheck.reason}`;
+        logAuditEvent({
+          type: 'RECEIPT_REJECTED',
+          parentExecutionId: decisionId,
+          evidenceId: resultObj.receipt.receiptId,
+          result: 'ERROR',
+          summary: msg,
+        });
+        return { ok: false as const, error: msg };
+      }
+
+      const acceptedReceipt = trustCheck.receipt;
+      const updatedReceipts = [...target.receipts, acceptedReceipt];
+      const reEval = evaluateDecision(target.policy, updatedReceipts, {
+        decisionId: target.id,
+        decisionTitle: target.title,
+        invalidatedIds: new Set(target.invalidatedRootIds),
+      });
+
+      const note = `${trustCheck.reason} Policy re-evaluated: ${target.outcome} → ${reEval.outcome} (polarity: ${acceptedReceipt.proposition.polarity}).`;
+
+      setDecisions((prev) =>
+        prev.map((d) =>
+          d.id === decisionId
+            ? {
+              ...d,
+              updatedAt: new Date().toISOString(),
+              receipts: updatedReceipts,
+              participatingAgents: [...new Set(updatedReceipts.map((r) => r.agentId))],
+              outcome: reEval.outcome,
+              outcomeReasons: reEval.reasons,
+              contingency: reEval.contingency,
+              graph: reEval.graph,
+            }
+            : d,
+        ),
+      );
+
+      logAuditEvent({
+        type: 'RECEIPT_VALIDATED',
+        agentId: acceptedReceipt.agentId,
+        parentExecutionId: decisionId,
+        evidenceId: acceptedReceipt.receiptId,
+        result: trustCheck.trustTier === 'PINNED_PUBLISHER' ? 'OK' : 'WARN',
+        summary: `Live peer receipt ${acceptedReceipt.receiptId} (${trustCheck.trustTier}): ${acceptedReceipt.proposition.polarity}.`,
+        payload: { requestId: invokeRes.requestId, trustTier: trustCheck.trustTier, peerOrigin },
+      });
+
+      return {
+        ok: true as const,
+        receipt: acceptedReceipt,
+        trustTier: trustCheck.trustTier,
+        requestId: invokeRes.requestId,
+        note,
+      };
+    },
+    [decisions, logAuditEvent, settings.timeoutSeconds, trustedKeys],
   );
 
   const recallEvidence = useCallback(
@@ -770,6 +942,7 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
         liveGitHubMetrics,
         cancelActiveRun,
         acquireCandidateEvidence,
+        acquireLivePeerEvidence,
         recallEvidence,
         updateProviderConfig,
         testProviderConnection,
