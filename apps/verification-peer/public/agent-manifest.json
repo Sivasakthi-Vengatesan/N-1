@@ -1,0 +1,20 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "site": {
+    "id": "n1-verification-peer",
+    "name": "N−1 Independent Verification Peer",
+    "description": "Runs reproducible regression tests inside isolated sandboxes and emits signed evidence receipts with separate failure domains.",
+    "url": "https://verification-peer.nminus1.local"
+  },
+  "networks": [
+    {
+      "id": "independent-verification-peer-network",
+      "name": "Independent Verification Peer Network",
+      "definition": "/agent-network.json",
+      "frontAgent": "repro_test_agent",
+      "execution": "browser",
+      "capabilities": ["reproducible-regression-testing", "signed-evidence-receipt-issuance"],
+      "inferencePolicy": { "mode": "caller-byok", "shareApiKeysWithPeers": false }
+    }
+  ]
+}

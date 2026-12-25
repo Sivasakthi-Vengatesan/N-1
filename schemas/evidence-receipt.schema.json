@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nminus1.dev/schemas/evidence-receipt/1.0.0",
+  "title": "N−1 Evidence Receipt",
+  "description": "Signed, versioned evidence receipt schema for the N−1 Evidence Exchange Protocol (extends the Open Agentic Web MVP profile).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "receiptId",
+    "agentId",
+    "publisherId",
+    "claimId",
+    "proposition",
+    "claimScope",
+    "sourceLocator",
+    "artifactId",
+    "observationMethod",
+    "evidenceRoots",
+    "parentReceiptIds",
+    "observedAt",
+    "issuedAt",
+    "expiresAt",
+    "contentDigest",
+    "failureDomains",
+    "signingAlgorithm",
+    "publicKeyId",
+    "signature"
+  ],
+  "properties": {
+    "protocolVersion": { "const": "1.0.0" },
+    "receiptId": { "type": "string", "minLength": 1 },
+    "agentId": { "type": "string", "minLength": 1 },
+    "publisherId": { "type": "string", "minLength": 1 },
+    "claimId": { "type": "string", "minLength": 1 },
+    "proposition": {
+      "type": "object",
+      "required": ["statement", "polarity"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 1 },
+        "polarity": { "enum": ["SUPPORTS", "CONTRADICTS", "NEUTRAL"] },
+        "subject": { "type": "string" },
+        "predicate": { "type": "string" },
+        "value": {}
+      }
+    },
+    "claimScope": { "type": "string", "minLength": 1 },
+    "sourceLocator": { "type": "string", "minLength": 1 },
+    "artifactId": { "type": "string", "minLength": 1 },
+    "observationMethod": {
+      "enum": [
+        "DIRECT_INSPECTION",
+        "AUTOMATED_TEST",
+        "CRYPTOGRAPHIC_ATTESTATION",
+        "UPSTREAM_API_QUERY",
+        "DOCUMENT_EXTRACTION",
+        "SECONDARY_SUMMARY",
+        "CONTROLLED_FIXTURE"
+      ]
+    },
+    "evidenceRoots": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "parentReceiptIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "contentDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "failureDomains": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "signingAlgorithm": { "const": "ECDSA_P256_SHA256" },
+    "publicKeyId": { "type": "string", "minLength": 1 },
+    "signature": { "type": "string", "minLength": 1 },
+    "provenanceAncestry": {
+      "enum": ["VERIFIED", "PARTIALLY_VERIFIED", "SELF_DECLARED", "UNKNOWN", "INVALID"]
+    },
+    "payload": {}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "site": {
+    "id": "n1-evidence-peer",
+    "name": "N−1 Evidence Acquisition Peer",
+    "description": "Publishes grounded release metadata and registry attestation observations with signed N−1 v1.0.0 evidence receipts.",
+    "url": "https://evidence-peer.nminus1.local"
+  },
+  "networks": [
+    {
+      "id": "evidence-acquisition-peer-network",
+      "name": "Evidence Acquisition Peer Network",
+      "definition": "/agent-network.json",
+      "frontAgent": "release_metadata_agent",
+      "execution": "browser",
+      "capabilities": ["release-metadata-lookup", "signed-evidence-receipt-issuance"],
+      "inferencePolicy": { "mode": "caller-byok", "shareApiKeysWithPeers": false }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "site": {
+    "id": "n-minus-1-orchestrator",
+    "name": "N−1 Evidence Contingency Control",
+    "description": "Browser-native reliability infrastructure that validates signed evidence receipts, constructs provenance DAGs, performs N−1 contingency analysis, and ranks adversarial discovery candidates.",
+    "url": "https://nminus1.local",
+    "protocolExtensions": {
+      "n1EvidenceProtocol": "1.0.0",
+      "receiptSchema": "/schemas/evidence-receipt.schema.json"
+    }
+  },
+  "networks": [
+    {
+      "id": "n1-orchestrator-network",
+      "name": "N−1 Orchestrator Network",
+      "definition": "/agent-network.json",
+      "frontAgent": "n1_orchestrator",
+      "execution": "browser",
+      "capabilities": [
+        "evidence-receipt-verification",
+        "provenance-dag-construction",
+        "n-minus-1-contingency-analysis",
+        "minimal-cut-set-computation",
+        "adversarial-candidate-ranking"
+      ],
+      "inferencePolicy": {
+        "mode": "caller-byok",
+        "supportedProviders": ["mozilla-otari", "openrouter", "openai-compatible-https"],
+        "shareApiKeysWithPeers": false
+      },
+      "securityPolicy": {
+        "requireUserConsentForPeers": true,
+        "stripPrivateContextByDefault": true,
+        "maxRecursionDepth": 3,
+        "maxAgentInvocations": 12
+      }
+    }
+  ]
+}

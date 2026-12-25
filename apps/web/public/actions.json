@@ -1,0 +1,45 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "protocolVersion": "1.0.0",
+  "defaultPolicy": "deny-by-default",
+  "actions": [
+    {
+      "name": "verify_evidence_receipt",
+      "mode": "read-only",
+      "requiresConsent": false,
+      "description": "Validates a signed N−1 v1.0.0 evidence receipt across 9 independent checks (schema/size, protocol, signature, issuer binding/revocation, digest, expiry, provenance, parent refs, replay/conflict).",
+      "inputSchema": "/schemas/evidence-receipt.schema.json",
+      "maxPayloadBytes": 65536
+    },
+    {
+      "name": "run_contingency_analysis",
+      "mode": "read-only",
+      "requiresConsent": false,
+      "description": "Executes zero-LLM N−1 source and common-cause failure simulation and bounded minimal cut-set enumeration.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["policy", "receipts"],
+        "properties": {
+          "policy": { "type": "object" },
+          "receipts": { "type": "array", "maxItems": 64 }
+        }
+      }
+    },
+    {
+      "name": "rank_evidence_candidates",
+      "mode": "read-only",
+      "requiresConsent": false,
+      "description": "Ranks candidate external verifier agents by predicted resilience margin delta, diagnostic value, overlap penalty, cost, and latency.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["candidates", "receipts", "contingency"]
+      }
+    },
+    {
+      "name": "invoke_external_peer",
+      "mode": "cross-origin-read",
+      "requiresConsent": true,
+      "description": "Contacts an external Open Agentic Web peer after explicit user consent. Strips private context and never forwards inference API keys."
+    }
+  ]
+}

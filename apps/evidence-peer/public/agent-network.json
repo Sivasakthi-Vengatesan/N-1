@@ -1,0 +1,12 @@
+{
+  "networkId": "evidence-acquisition-peer-network",
+  "profile": "wwaw-mvp-0.3",
+  "frontAgent": "release_metadata_agent",
+  "agents": [
+    {
+      "id": "release_metadata_agent",
+      "role": "Inspects public package release manifests and checksum advisories and emits signed evidence receipts.",
+      "tools": ["inspect_release_manifest", "issue_evidence_receipt"]
+    }
+  ]
+}

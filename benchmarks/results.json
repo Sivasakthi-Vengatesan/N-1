@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-12-25T05:52:26.748Z",
+  "trialCount": 20,
+  "limitations": [
+    "Synthetic controlled benchmark suite (N=20 trials) exercising deterministic evidence policies and declared failure domains.",
+    "Does not include remote LLM latency or real-world web noise; results measure structural policy-admission behavior only."
+  ],
+  "methods": [
+    {
+      "method": "1. Majority Voting",
+      "totalTrials": 20,
+      "falseConsensusAdmitted": 7,
+      "unsupportedAdmitted": 13,
+      "validRejected": 0,
+      "quarantined": 0,
+      "falseConsensusAdmissionRate": 1,
+      "avgLatencyMs": 0.008,
+      "additionalAgentCalls": 0,
+      "repairAttempts": 0,
+      "repairSuccesses": 0
+    },
+    {
+      "method": "2. Capability-Only Discovery",
+      "totalTrials": 20,
+      "falseConsensusAdmitted": 7,
+      "unsupportedAdmitted": 7,
+      "validRejected": 0,
+      "quarantined": 0,
+      "falseConsensusAdmissionRate": 1,
+      "avgLatencyMs": 0.001,
+      "additionalAgentCalls": 0,
+      "repairAttempts": 0,
+      "repairSuccesses": 0
+    },
+    {
+      "method": "3. Provenance Deduplication",
+      "totalTrials": 20,
+      "falseConsensusAdmitted": 3,
+      "unsupportedAdmitted": 3,
+      "validRejected": 3,
+      "quarantined": 13,
+      "falseConsensusAdmissionRate": 0.429,
+      "avgLatencyMs": 0.014,
+      "additionalAgentCalls": 0,
+      "repairAttempts": 0,
+      "repairSuccesses": 0
+    },
+    {
+      "method": "4. N−1 Contingency + Active Repair",
+      "totalTrials": 20,
+      "falseConsensusAdmitted": 0,
+      "unsupportedAdmitted": 0,
+      "validRejected": 0,
+      "quarantined": 7,
+      "falseConsensusAdmissionRate": 0,
+      "avgLatencyMs": 1.081,
+      "additionalAgentCalls": 3,
+      "repairAttempts": 3,
+      "repairSuccesses": 3
+    }
+  ]
+}

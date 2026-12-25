@@ -1,0 +1,12 @@
+{
+  "networkId": "independent-verification-peer-network",
+  "profile": "wwaw-mvp-0.3",
+  "frontAgent": "repro_test_agent",
+  "agents": [
+    {
+      "id": "repro_test_agent",
+      "role": "Executes isolated reproducible build and regression checks and signs evidence receipts referencing independent CI roots.",
+      "tools": ["run_repro_test_suite", "issue_evidence_receipt"]
+    }
+  ]
+}

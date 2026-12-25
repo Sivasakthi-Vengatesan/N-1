@@ -1,0 +1,18 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "origin": "https://nminus1.local",
+  "peers": [
+    {
+      "id": "evidence-acquisition-peer",
+      "manifestUrl": "https://evidence-peer.nminus1.local/agent-manifest.json",
+      "relationship": "evidence-provider",
+      "consentRequired": true
+    },
+    {
+      "id": "independent-verification-peer",
+      "manifestUrl": "https://verification-peer.nminus1.local/agent-manifest.json",
+      "relationship": "independent-verifier",
+      "consentRequired": true
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme inline {
+  --color-bg: #101010;
+  --color-surface: #161514;
+  --color-surface-secondary: #1d1b19;
+  --color-ink: #f2ede6;
+  --color-ink-secondary: rgba(242, 237, 230, 0.72);
+  --color-ink-muted: rgba(242, 237, 230, 0.45);
+  --color-border: rgba(242, 237, 230, 0.16);
+  --color-accent: #ff8a3d;
+  --color-accent-hover: #ff9f5e;
+  --color-verified: #4ade80;
+  --color-fragile: #ff8a3d;
+  --color-invalid: #f87171;
+  --color-active: #60a5fa;
+  --color-unknown: #a1a1aa;
+
+  --font-sans: "Sometype Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Sometype Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #101010;
+  color: #f2ede6;
+  font-family: "Sometype Mono", ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle CRT scanline sheen on app shell */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.08) 0px,
+    rgba(0, 0, 0, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 2px solid #ff8a3d;
+  outline-offset: 2px;
+}
+
+select option {
+  background: #161514;
+  color: #f2ede6;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #101010;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 237, 230, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 138, 61, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    display: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* React Flow dark phosphor workshop overrides */
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid rgba(242, 237, 230, 0.2) !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+  background: #161514 !important;
+}
+
+.react-flow__controls-button {
+  background: #161514 !important;
+  border-bottom: 1px solid rgba(242, 237, 230, 0.14) !important;
+  color: #f2ede6 !important;
+  fill: #f2ede6 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #24211e !important;
+  color: #ff8a3d !important;
+  fill: #ff8a3d !important;
+}
+
+.react-flow__minimap {
+  border: 1px solid rgba(242, 237, 230, 0.2) !important;
+  border-radius: 6px !important;
+  background: #141211 !important;
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
