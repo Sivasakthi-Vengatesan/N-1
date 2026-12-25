@@ -1,11 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
+  Clock,
   FileCheck2,
   GitBranch,
+  Play,
+  Plus,
   Radar,
   ShieldAlert,
   Sliders,
@@ -17,7 +23,6 @@ import {
   type RankedCandidate,
 } from '@n1/sdk';
 import { AppShell } from '@/components/AppShell';
-import { DecisionForm } from '@/components/DecisionForm';
 import { ExecutionTimeline } from '@/components/ExecutionTimeline';
 import { EvidenceGraph } from '@/components/EvidenceGraph';
 import { ContingencyControls } from '@/components/ContingencyControls';
@@ -26,22 +31,23 @@ import { CutSetExplorer } from '@/components/CutSetExplorer';
 import { AgentCandidateTable } from '@/components/AgentCandidateTable';
 import { ConsentDialog } from '@/components/ConsentDialog';
 import { EvidenceRepairComparison } from '@/components/EvidenceRepairComparison';
-import { DecisionReport } from '@/components/DecisionReport';
+import { DecisionReport, derivePolicyReportStatus } from '@/components/DecisionReport';
 import { OutcomeBadge } from '@/components/StatusBadge';
 import { ResilienceIndicator } from '@/components/ResilienceIndicator';
 import { EvidenceDiversityIndicator } from '@/components/EvidenceDiversityIndicator';
 import { useN1Store } from '@/lib/store';
 import { createInitialExecutionSteps } from '@/lib/format';
 
-type StageId = 'request' | 'execution' | 'graph' | 'contingency' | 'repair' | 'report';
+type StageId = 'request' | 'execute' | 'evidence' | 'stress' | 'repair' | 'report';
+type StepStatus = 'idle' | 'active' | 'completed' | 'warning' | 'stale' | 'failed';
 
 const STAGES: Array<{ id: StageId; num: string; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'request', num: '01', label: 'Request & Policy', icon: Sliders },
-  { id: 'execution', num: '02', label: 'Agent Execution', icon: Activity },
-  { id: 'graph', num: '03', label: 'Evidence Graph', icon: GitBranch },
-  { id: 'contingency', num: '04', label: 'Contingency Analysis', icon: ShieldAlert },
-  { id: 'repair', num: '05', label: 'Evidence Repair', icon: Radar },
-  { id: 'report', num: '06', label: 'Final Report', icon: FileCheck2 },
+  { id: 'request', num: '1', label: 'Request', icon: Sliders },
+  { id: 'execute', num: '2', label: 'Execute', icon: Activity },
+  { id: 'evidence', num: '3', label: 'Evidence', icon: GitBranch },
+  { id: 'stress', num: '4', label: 'Stress Test', icon: ShieldAlert },
+  { id: 'repair', num: '5', label: 'Repair', icon: Radar },
+  { id: 'report', num: '6', label: 'Report', icon: FileCheck2 },
 ];
 
 export default function DecisionWorkspacePage() {
@@ -56,6 +62,21 @@ export default function DecisionWorkspacePage() {
   } = useN1Store();
 
   const [stage, setStage] = useState<StageId>('request');
+  const [version, setVersion] = useState(1);
+  const [downstreamStale, setDownstreamStale] = useState(false);
+
+  // Request state (persists across stage navigation)
+  const [title, setTitle] = useState('Release Review: @n1-demo/core v1.4.2');
+  const [question, setQuestion] = useState(
+    'Verify whether the selected software package release is sufficiently supported for review.',
+  );
+  const [domain, setDomain] = useState('software-release-review');
+  const [requiredClaims, setRequiredClaims] = useState('release-integrity AND security-clearance');
+  const [requiredMargin, setRequiredMargin] = useState(2);
+  const [execMode, setExecMode] = useState<'deterministic-fixture' | 'byok-hosted'>('deterministic-fixture');
+  const [requestError, setRequestError] = useState<string | null>(null);
+
+  // Stress Test / Repair state
   const [selectedFailures, setSelectedFailures] = useState<string[]>([]);
   const [appliedFailures, setAppliedFailures] = useState<string[]>([]);
   const [failureKind, setFailureKind] = useState<FailureKind>('ROOT_REMOVAL');
@@ -63,6 +84,48 @@ export default function DecisionWorkspacePage() {
   const [selectedCand, setSelectedCand] = useState<RankedCandidate | null>(null);
   const [consentTarget, setConsentTarget] = useState<RankedCandidate | null>(null);
   const [acquiring, setAcquiring] = useState(false);
+  const [lastExecMs, setLastExecMs] = useState<number | null>(null);
+  const autoDemoStartedRef = useRef(false);
+
+  const handleRunGuidedDemo = async () => {
+    setRequestError(null);
+    setDownstreamStale(false);
+    setSelectedFailures([]);
+    setAppliedFailures([]);
+    setSelectedCutSet(null);
+    setStage('execute');
+    const t0 = performance.now();
+    await runControlledFixtureAnalysis({ title, request: question, requiredMargin });
+    setLastExecMs(Math.round(performance.now() - t0));
+    setStage('evidence');
+  };
+
+  // Honor ?demo=1 direct entry from landing page without API keys
+  useEffect(() => {
+    if (autoDemoStartedRef.current) return;
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('demo') === '1' && !activeDecision && !isRunning) {
+      autoDemoStartedRef.current = true;
+      void handleRunGuidedDemo();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const markInputChanged = () => {
+    if (activeDecision && !downstreamStale) {
+      setDownstreamStale(true);
+      setVersion((v) => v + 1);
+    }
+  };
+
+  const handleSubmitRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (title.trim().length < 3 || question.trim().length < 8) {
+      setRequestError('Provide a descriptive decision title and question (at least 8 characters).');
+      return;
+    }
+    void handleRunGuidedDemo();
+  };
 
   const steps = activeDecision?.executionSteps ?? createInitialExecutionSteps();
   const roots = useMemo(
@@ -81,6 +144,59 @@ export default function DecisionWorkspacePage() {
     });
   }, [activeDecision, appliedFailures, failureKind]);
 
+  // Apparent agreement vs verified evidence independence
+  const supportingAgentsCount = activeDecision
+    ? new Set(activeDecision.receipts.filter((r) => r.proposition.polarity === 'SUPPORTS').map((r) => r.agentId)).size
+    : 0;
+  const totalAgentsCount = activeDecision?.participatingAgents.length ?? 0;
+  const verifiedUniqueRootsCount = activeDecision
+    ? new Set(
+        activeDecision.receipts
+          .filter((r) => (r.provenanceAncestry === 'VERIFIED' || r.provenanceAncestry === 'PARTIALLY_VERIFIED') && r.evidenceRoots.length > 0)
+          .flatMap((r) => r.evidenceRoots.map((rt) => rt.trim().toLowerCase().replace(/\/+$/, ''))),
+      ).size
+    : 0;
+  const survivedPct = simResult && simResult.testedScenarios.length > 0
+    ? Math.round((simResult.survivingScenarios.length / simResult.testedScenarios.length) * 100)
+    : 0;
+
+  const getStageStatus = (id: StageId): StepStatus => {
+    if (stage === id && isRunning && id === 'execute') return 'active';
+    if (downstreamStale && id !== 'request') return 'stale';
+    if (!activeDecision) return id === 'request' ? 'active' : 'idle';
+    switch (id) {
+      case 'request':
+        return 'completed';
+      case 'execute':
+        return isRunning ? 'active' : 'completed';
+      case 'evidence':
+        return activeDecision.graph.sharedRoots.length > 0 ? 'warning' : 'completed';
+      case 'stress':
+        return activeDecision.contingency.baselineSupported && (activeDecision.contingency.resilienceMargin ?? 0) >= activeDecision.policy.requiredResilienceMargin
+          ? 'completed'
+          : 'warning';
+      case 'repair':
+        return activeDecision.outcome === 'ALLOW'
+          ? 'completed'
+          : activeDecision.repairHistory.length > 0
+            ? 'warning'
+            : 'idle';
+      case 'report':
+        return activeDecision.outcome === 'BLOCK' ? 'failed' : activeDecision.outcome === 'ALLOW' ? 'completed' : 'warning';
+    }
+  };
+
+  const dotColor = (st: StepStatus) =>
+    st === 'completed'
+      ? 'bg-[#4ade80]'
+      : st === 'warning' || st === 'stale'
+        ? 'bg-[#ff8a3d]'
+        : st === 'failed'
+          ? 'bg-[#f87171]'
+          : st === 'active'
+            ? 'bg-[#60a5fa]'
+            : 'bg-[#78716c]';
+
   const currentCand = selectedCand
     ? rankedCandidates.find((c) => c.id === selectedCand.id) ?? rankedCandidates[0] ?? null
     : rankedCandidates[0] ?? null;
@@ -95,89 +211,298 @@ export default function DecisionWorkspacePage() {
     contradictions: [],
   };
 
+  const reportStatus = activeDecision ? derivePolicyReportStatus(activeDecision) : null;
+
   return (
-    <AppShell title="Decision Workspace" subtitle="Single decision-verification lifecycle sharing one persistent state">
+    <AppShell
+      title="Decision Workspace"
+      subtitle={activeDecision ? `${activeDecision.id} · v${version}${downstreamStale ? ' (inputs changed — re-run)' : ''}` : 'Stateful 6-stage decision investigation flow'}
+      rightSlot={
+        <button
+          type="button"
+          disabled={isRunning}
+          onClick={() => void handleRunGuidedDemo()}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-3 text-[12px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+        >
+          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          Run Guided Demo
+        </button>
+      }
+    >
       <div className="space-y-4">
-        <nav aria-label="Decision verification stages" className="flex flex-wrap gap-1.5 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-1.5">
+        {/* Entry point banner when no decision exists */}
+        {!activeDecision && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#ff8a3d]/35 bg-[#161514] p-4">
+            <div>
+              <div className="font-mono text-[10.5px] font-semibold tracking-wider text-[#ff8a3d] uppercase">
+                Zero-key decision investigation
+              </div>
+              <p className="mt-1 text-[13px] text-[#f2ede6]/80">
+                Create a custom decision request below, or launch the clearly labeled controlled release-review demonstration with zero API keys.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setStage('request')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#f2ede6]/16 bg-[#1f1d1a] px-3.5 text-[12px] font-medium text-[#f2ede6] hover:bg-[#262320]"
+              >
+                <Plus className="h-3.5 w-3.5" /> Create New Decision
+              </button>
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => void handleRunGuidedDemo()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#ff8a3d] px-4 text-[12px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
+              >
+                <Play className="h-3.5 w-3.5" /> Run Guided Demonstration
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Persistent stale-state banner if earlier input was modified */}
+        {downstreamStale && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ff8a3d]/40 bg-[#ff8a3d]/10 px-4 py-2.5 text-[12px] text-[#ff8a3d]">
+            <span className="inline-flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              Inputs changed (v{version}). Downstream evidence, contingency, and report outputs are marked stale until re-executed.
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleRunGuidedDemo()}
+              className="rounded border border-[#ff8a3d]/60 bg-[#ff8a3d] px-2.5 py-1 text-[11px] font-semibold text-[#101010]"
+            >
+              Re-run Analysis
+            </button>
+          </div>
+        )}
+
+        {/* Persistent 6-Stage Stepper */}
+        <nav aria-label="Decision investigation stages" className="grid grid-cols-2 gap-1.5 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-1.5 sm:grid-cols-3 lg:grid-cols-6">
           {STAGES.map((s) => {
             const Icon = s.icon;
             const active = stage === s.id;
-            const repairNotNeeded = s.id === 'repair' && activeDecision?.outcome === 'ALLOW';
+            const st = getStageStatus(s.id);
             return (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setStage(s.id)}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[12px] font-medium transition-colors ${
                   active ? 'bg-[#ff8a3d] text-[#101010] font-semibold' : 'text-[#f2ede6]/75 hover:bg-[#1f1d1a] hover:text-[#f2ede6]'
                 }`}
               >
-                <span className="font-mono text-[10px] opacity-75">{s.num}</span>
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{s.label}</span>
-                {repairNotNeeded && <CheckCircle2 className="h-3 w-3 text-[#4ade80]" aria-label="Optional — policy satisfied" />}
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <span className="font-mono text-[10px] opacity-75">{s.num}.</span>
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{s.label}</span>
+                </span>
+                <span className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-[#101010]' : dotColor(st)}`} title={`State: ${st}`} aria-label={st} />
               </button>
             );
           })}
         </nav>
 
+        {/* Stage 1: Request */}
         {stage === 'request' && (
-          <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-            <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
-              <h2 className="mb-3 border-b border-[#f2ede6]/12 pb-2 text-[15px] font-semibold text-[#f2ede6]">01. Request &amp; policy</h2>
-              <DecisionForm
-                isRunning={isRunning}
-                onRun={(params) => {
-                  setStage('execution');
-                  void runControlledFixtureAnalysis(params).then(() => setStage('graph'));
-                }}
-                onCancel={cancelActiveRun}
-              />
-            </section>
-            <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
-              <h3 className="mb-3 text-[15px] font-semibold text-[#f2ede6]">Current decision snapshot</h3>
-              {activeDecision ? (
-                <div className="space-y-3 text-[12.5px]">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <OutcomeBadge outcome={activeDecision.outcome} />
-                    <ResilienceIndicator margin={activeDecision.contingency.resilienceMargin} threshold={activeDecision.policy.requiredResilienceMargin} />
-                  </div>
-                  <p className="text-[#f2ede6]/80">{activeDecision.outcomeReasons.join(' ')}</p>
-                  <EvidenceDiversityIndicator diversity={activeDecision.contingency.diversity} />
+          <div className="grid gap-4 lg:grid-cols-[420px_1fr]">
+            <form onSubmit={handleSubmitRequest} className="space-y-3.5 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
+              <div className="flex items-center justify-between border-b border-[#f2ede6]/12 pb-2">
+                <h2 className="text-[15px] font-semibold text-[#f2ede6]">1. Decision Request</h2>
+                <span className="font-mono text-[10.5px] text-[#f2ede6]/55">v{version}</span>
+              </div>
+
+              <div>
+                <label htmlFor="ws-title" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Decision title</label>
+                <input id="ws-title" value={title} onChange={(e) => { setTitle(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 text-[12.5px] text-[#f2ede6]" />
+              </div>
+
+              <div>
+                <label htmlFor="ws-q" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Decision question</label>
+                <textarea id="ws-q" rows={3} value={question} onChange={(e) => { setQuestion(e.target.value); markInputChanged(); }} className="mt-1 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 text-[12.5px] text-[#f2ede6]" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="ws-dom" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Domain</label>
+                  <input id="ws-dom" value={domain} onChange={(e) => { setDomain(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2.5 font-mono text-[11.5px] text-[#f2ede6]" />
                 </div>
+                <div>
+                  <label htmlFor="ws-margin" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Min independent roots</label>
+                  <select id="ws-margin" value={requiredMargin} onChange={(e) => { setRequiredMargin(Number(e.target.value)); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
+                    <option value={1}>R ≥ 1 (Baseline)</option>
+                    <option value={2}>R ≥ 2 (Survives N−1)</option>
+                    <option value={3}>R ≥ 3 (Survives N−2)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="ws-claims" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Required claims policy</label>
+                <input id="ws-claims" value={requiredClaims} onChange={(e) => { setRequiredClaims(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 font-mono text-[11.5px] text-[#f2ede6]" />
+              </div>
+
+              <div>
+                <label htmlFor="ws-mode" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Execution mode</label>
+                <select id="ws-mode" value={execMode} onChange={(e) => { setExecMode(e.target.value as 'deterministic-fixture' | 'byok-hosted'); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
+                  <option value="deterministic-fixture">Controlled scenario (zero-key deterministic)</option>
+                  <option value="byok-hosted">Hosted BYOK inference (requires key in /settings)</option>
+                </select>
+              </div>
+
+              {requestError && <p className="text-[12px] text-[#f87171]">{requestError}</p>}
+
+              <div className="flex gap-2 pt-1">
+                <button type="submit" disabled={isRunning} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50">
+                  <Play className="h-3.5 w-3.5" /> {isRunning ? 'Executing…' : 'Execute Decision Flow'}
+                </button>
+                {isRunning && (
+                  <button type="button" onClick={cancelActiveRun} className="h-9 rounded-md border border-[#f87171]/40 px-3 text-[12px] text-[#f87171]">Stop</button>
+                )}
+              </div>
+            </form>
+
+            <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 space-y-4">
+              <h3 className="text-[15px] font-semibold text-[#f2ede6]">Investigation State</h3>
+              {activeDecision ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="rounded border border-[#f2ede6]/16 bg-[#101010] px-2 py-0.5 font-mono text-[11px] text-[#f2ede6]/80">
+                      ID: {activeDecision.id}
+                    </span>
+                    {reportStatus && (
+                      <span className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${reportStatus.cls}`}>
+                        {reportStatus.label}
+                      </span>
+                    )}
+                    <OutcomeBadge outcome={activeDecision.outcome} />
+                  </div>
+                  <p className="text-[12.5px] leading-relaxed text-[#f2ede6]/75">
+                    {activeDecision.outcomeReasons.join(' ')}
+                  </p>
+                  <EvidenceDiversityIndicator diversity={activeDecision.contingency.diversity} />
+                  <p className="rounded border border-[#f2ede6]/12 bg-[#101010] px-3 py-2 text-[11px] text-[#f2ede6]/60">
+                    Controlled Scenario Notice: Uses real Web Crypto ECDSA P-256 receipt signing and zero-LLM deterministic graph/contingency engines — never represented as live internet traffic.
+                  </p>
+                </>
               ) : (
-                <p className="text-[13px] text-[#f2ede6]/62">Configure your decision request and resilience threshold on the left, then click Run Analysis.</p>
+                <p className="text-[13px] text-[#f2ede6]/62">
+                  Submit the form to create a persistent decision ID and step through discovery, verification, contingency analysis, repair, and reporting.
+                </p>
               )}
             </section>
           </div>
         )}
 
-        {stage === 'execution' && (
-          <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[16px] font-semibold text-[#f2ede6]">02. Agent Execution Sequence</h2>
-              {activeDecision && <OutcomeBadge outcome={activeDecision.outcome} />}
-            </div>
-            <ExecutionTimeline steps={steps} />
-          </section>
-        )}
+        {/* Stage 2: Execute */}
+        {stage === 'execute' && (
+          <div className="space-y-4">
+            <section className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[16px] font-semibold text-[#f2ede6]">2. Agent Discovery &amp; Execution Trace</h2>
+                <div className="flex items-center gap-3 text-[11.5px] font-mono text-[#f2ede6]/65">
+                  {lastExecMs !== null && (
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {lastExecMs} ms</span>
+                  )}
+                  {activeDecision && <OutcomeBadge outcome={activeDecision.outcome} />}
+                </div>
+              </div>
+              <ExecutionTimeline steps={steps} />
+            </section>
 
-        {stage === 'graph' && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[16px] font-semibold text-[#f2ede6]">03. Provenance &amp; Evidence Graph</h2>
-              {activeDecision && (
-                <button type="button" onClick={() => setStage('contingency')} className="rounded-md bg-[#ff8a3d] px-3 py-1.5 text-[12px] font-semibold text-[#101010] hover:bg-[#ff9f5e]">
-                  Next: Contingency Analysis →
-                </button>
-              )}
+            {activeDecision && (
+              <section className="overflow-x-auto rounded-lg border border-[#f2ede6]/16 bg-[#161514]">
+                <table className="w-full min-w-[680px] text-left text-[12px]">
+                  <thead className="border-b border-[#f2ede6]/16 bg-[#101010] text-[11px] font-medium text-[#f2ede6]/62">
+                    <tr>
+                      <th className="px-3.5 py-2.5">Agent</th>
+                      <th className="px-3.5 py-2.5">Publisher</th>
+                      <th className="px-3.5 py-2.5">Observation method</th>
+                      <th className="px-3.5 py-2.5">Provenance state</th>
+                      <th className="px-3.5 py-2.5">Evidence roots</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f2ede6]/12">
+                    {activeDecision.receipts.map((r) => (
+                      <tr key={r.receiptId} className="hover:bg-[#1b1917]">
+                        <td className="px-3.5 py-2 font-mono text-[11.5px] text-[#f2ede6]">{r.agentId}</td>
+                        <td className="px-3.5 py-2 font-mono text-[11px] text-[#f2ede6]/70">{r.publisherId}</td>
+                        <td className="px-3.5 py-2 font-mono text-[11px] text-[#f2ede6]/70">{r.observationMethod}</td>
+                        <td className="px-3.5 py-2 font-mono text-[11px] text-[#ff8a3d]">{r.provenanceAncestry}</td>
+                        <td className="px-3.5 py-2 font-mono text-[11px] text-[#f2ede6]/70">{r.evidenceRoots.join(', ') || 'UNKNOWN'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )}
+            <div className="flex justify-between">
+              <button type="button" onClick={() => setStage('request')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Request</button>
+              <button type="button" onClick={() => setStage('evidence')} className="inline-flex h-9 items-center gap-1.5 rounded bg-[#ff8a3d] px-3.5 text-[12px] font-semibold text-[#101010]">Evidence Graph <ArrowRight className="h-3.5 w-3.5" /></button>
             </div>
-            <EvidenceGraph graph={activeDecision?.graph ?? emptyGraph} heightClass="h-[540px]" showToolbar showLegend showInspector />
           </div>
         )}
 
-        {stage === 'contingency' && (
+        {/* Stage 3: Evidence */}
+        {stage === 'evidence' && (
           <div className="space-y-4">
+            {activeDecision && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Apparent agent agreement</div>
+                  <div className="mt-1 font-mono text-[18px] font-semibold text-[#f2ede6]">
+                    {supportingAgentsCount} / {totalAgentsCount} ({totalAgentsCount > 0 ? Math.round((supportingAgentsCount / totalAgentsCount) * 100) : 0}%)
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Verified independent roots</div>
+                  <div className={`mt-1 font-mono text-[18px] font-semibold ${verifiedUniqueRootsCount < requiredMargin ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
+                    {verifiedUniqueRootsCount}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Shared dependencies detected</div>
+                  <div className={`mt-1 font-mono text-[18px] font-semibold ${activeDecision.graph.sharedRoots.length > 0 ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
+                    {activeDecision.graph.sharedRoots.length}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <EvidenceGraph graph={activeDecision?.graph ?? emptyGraph} heightClass="h-[520px]" showToolbar showLegend showInspector />
+
+            <div className="flex justify-between">
+              <button type="button" onClick={() => setStage('execute')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Execute</button>
+              <button type="button" onClick={() => setStage('stress')} className="inline-flex h-9 items-center gap-1.5 rounded bg-[#ff8a3d] px-3.5 text-[12px] font-semibold text-[#101010]">Stress Test <ArrowRight className="h-3.5 w-3.5" /></button>
+            </div>
+          </div>
+        )}
+
+        {/* Stage 4: Stress Test */}
+        {stage === 'stress' && (
+          <div className="space-y-4">
+            {simResult && (
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Policy status</div>
+                  <div className="mt-1 font-mono text-[14px] font-semibold text-[#ff8a3d]">{simResult.status}</div>
+                </div>
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Min cut-set size / R</div>
+                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f2ede6]">R = {simResult.resilienceMargin ?? '0 / N/A'}</div>
+                </div>
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Contingencies survived</div>
+                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f2ede6]">{survivedPct}% ({simResult.survivingScenarios.length}/{simResult.testedScenarios.length})</div>
+                </div>
+                <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
+                  <div className="text-[11px] text-[#f2ede6]/62">Critical dependencies</div>
+                  <div className="mt-1 font-mono text-[16px] font-semibold text-[#f87171]">{simResult.criticalDependencies.length}</div>
+                </div>
+              </div>
+            )}
+
             <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
               <EvidenceGraph
                 graph={activeDecision?.graph ?? emptyGraph}
@@ -189,7 +514,7 @@ export default function DecisionWorkspacePage() {
                 showInspector={false}
               />
               <aside className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4">
-                <h3 className="mb-3 border-b border-[#f2ede6]/12 pb-2 text-[14px] font-semibold text-[#f2ede6]">Failure controls</h3>
+                <h3 className="mb-3 border-b border-[#f2ede6]/12 pb-2 text-[14px] font-semibold text-[#f2ede6]">Failure toggles</h3>
                 {activeDecision ? (
                   <ContingencyControls
                     roots={roots}
@@ -202,7 +527,7 @@ export default function DecisionWorkspacePage() {
                     onReset={() => { setSelectedFailures([]); setAppliedFailures([]); setSelectedCutSet(null); }}
                   />
                 ) : (
-                  <p className="text-[12px] text-[#f2ede6]/62">Run an analysis first.</p>
+                  <p className="text-[12px] text-[#f2ede6]/62">Run Stage 1 first.</p>
                 )}
               </aside>
             </div>
@@ -210,14 +535,20 @@ export default function DecisionWorkspacePage() {
               <CutSetExplorer cutSets={simResult.minimalCutSets} selectedCutSetId={selectedCutSet?.id ?? null} onSelectCutSet={setSelectedCutSet} completeness={simResult.analysisCompleteness} />
             )}
             <ContingencyResults scenarios={simResult?.testedScenarios ?? []} />
+            <div className="flex justify-between">
+              <button type="button" onClick={() => setStage('evidence')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Evidence</button>
+              <button type="button" onClick={() => setStage('repair')} className="inline-flex h-9 items-center gap-1.5 rounded bg-[#ff8a3d] px-3.5 text-[12px] font-semibold text-[#101010]">Repair <ArrowRight className="h-3.5 w-3.5" /></button>
+            </div>
           </div>
         )}
 
+        {/* Stage 5: Repair */}
         {stage === 'repair' && (
           <div className="space-y-4">
             {activeDecision?.outcome === 'ALLOW' && (
-              <div className="rounded-lg border border-[#4ade80]/30 bg-[#4ade80]/10 px-4 py-3 text-[12.5px] text-[#4ade80]">
-                Decision already satisfies the configured resilience policy (R={activeDecision.contingency.resilienceMargin}). Evidence repair is optional.
+              <div className="flex items-center gap-2 rounded-lg border border-[#4ade80]/30 bg-[#4ade80]/10 px-4 py-3 text-[12.5px] text-[#4ade80]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                Decision satisfies the configured resilience policy (R={activeDecision.contingency.resilienceMargin}). Repair is optional.
               </div>
             )}
             {activeDecision && rankedCandidates.length > 0 ? (
@@ -242,23 +573,37 @@ export default function DecisionWorkspacePage() {
                       }}
                       className="h-9 w-full rounded-md bg-[#ff8a3d] px-4 text-[12.5px] font-semibold text-[#101010] hover:bg-[#ff9f5e] disabled:opacity-50"
                     >
-                      {acquiring ? 'Acquiring & validating…' : 'Acquire Evidence'}
+                      {acquiring ? 'Acquiring & verifying…' : 'Acquire Evidence'}
                     </button>
+                    <p className="text-[10.5px] text-[#f2ede6]/55">
+                      Redundant or unknown-ancestry receipts will NOT artificially resolve fragility.
+                    </p>
                   </aside>
                 )}
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">Run a decision analysis in stage 01 to discover candidate repair agents.</p>
+              <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">Run Stage 1 first to discover alternative verifier candidates.</p>
             )}
+            <div className="flex justify-between">
+              <button type="button" onClick={() => setStage('stress')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Stress Test</button>
+              <button type="button" onClick={() => setStage('report')} className="inline-flex h-9 items-center gap-1.5 rounded bg-[#ff8a3d] px-3.5 text-[12px] font-semibold text-[#101010]">Final Report <ArrowRight className="h-3.5 w-3.5" /></button>
+            </div>
           </div>
         )}
 
-        {stage === 'report' &&
-          (activeDecision ? (
-            <DecisionReport decision={activeDecision} />
-          ) : (
-            <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">No evaluated decision report yet. Run stage 01 first.</p>
-          ))}
+        {/* Stage 6: Report */}
+        {stage === 'report' && (
+          <div className="space-y-4">
+            {activeDecision ? (
+              <DecisionReport decision={activeDecision} />
+            ) : (
+              <p className="rounded-lg border border-dashed border-[#f2ede6]/16 bg-[#161514] p-8 text-center text-[13px] text-[#f2ede6]/62">No evaluated decision report yet. Run Stage 1 first.</p>
+            )}
+            <div className="flex justify-start">
+              <button type="button" onClick={() => setStage('repair')} className="inline-flex h-9 items-center gap-1.5 rounded border border-[#f2ede6]/16 px-3 text-[12px] text-[#f2ede6]"><ArrowLeft className="h-3.5 w-3.5" /> Repair</button>
+            </div>
+          </div>
+        )}
       </div>
 
       {consentTarget && activeDecision && (

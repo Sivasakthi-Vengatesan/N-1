@@ -7,7 +7,49 @@ import { ResilienceIndicator } from './ResilienceIndicator';
 import { EvidenceDiversityIndicator } from './EvidenceDiversityIndicator';
 import { downloadTextFile, formatShortHash, formatTimestamp } from '@/lib/format';
 
+export function derivePolicyReportStatus(decision: DecisionRecord): {
+  label: 'RESILIENT' | 'VULNERABLE' | 'INSUFFICIENT EVIDENCE' | 'CONFLICTING EVIDENCE' | 'REQUIRES HUMAN REVIEW';
+  cls: string;
+} {
+  if (decision.graph.contradictions.length > 0) {
+    return {
+      label: 'CONFLICTING EVIDENCE',
+      cls: 'border-[#f87171]/40 bg-[#f87171]/12 text-[#f87171]',
+    };
+  }
+  if (!decision.contingency.baselineSupported) {
+    return {
+      label: 'INSUFFICIENT EVIDENCE',
+      cls: 'border-[#f87171]/40 bg-[#f87171]/12 text-[#f87171]',
+    };
+  }
+  if (decision.contingency.analysisCompleteness !== 'COMPLETE') {
+    return {
+      label: 'REQUIRES HUMAN REVIEW',
+      cls: 'border-[#ff8a3d]/40 bg-[#ff8a3d]/12 text-[#ff8a3d]',
+    };
+  }
+  const margin = decision.contingency.resilienceMargin ?? 0;
+  if (margin >= decision.policy.requiredResilienceMargin && decision.outcome === 'ALLOW') {
+    return {
+      label: 'RESILIENT',
+      cls: 'border-[#4ade80]/40 bg-[#4ade80]/12 text-[#4ade80]',
+    };
+  }
+  if (margin === 1) {
+    return {
+      label: 'VULNERABLE',
+      cls: 'border-[#ff8a3d]/40 bg-[#ff8a3d]/12 text-[#ff8a3d]',
+    };
+  }
+  return {
+    label: 'REQUIRES HUMAN REVIEW',
+    cls: 'border-[#ff8a3d]/40 bg-[#ff8a3d]/12 text-[#ff8a3d]',
+  };
+}
+
 export function DecisionReport({ decision }: { decision: DecisionRecord }) {
+  const reportStatus = derivePolicyReportStatus(decision);
   const qualified = decision.receipts.filter(
     (r) => r.provenanceAncestry === 'VERIFIED' || r.provenanceAncestry === 'PARTIALLY_VERIFIED',
   );
@@ -15,15 +57,31 @@ export function DecisionReport({ decision }: { decision: DecisionRecord }) {
   const unknown = decision.receipts.filter(
     (r) => r.evidenceRoots.length === 0 || r.provenanceAncestry === 'UNKNOWN',
   );
+  const supportingAgents = new Set(
+    decision.receipts.filter((r) => r.proposition.polarity === 'SUPPORTS').map((r) => r.agentId),
+  ).size;
+  const totalAgents = Math.max(1, decision.participatingAgents.length);
+  const uniqueRoots = new Set(
+    qualified.flatMap((r) => r.evidenceRoots.map((rt) => rt.trim().toLowerCase().replace(/\/+$/, ''))),
+  ).size;
+  const totalScenarios = decision.contingency.testedScenarios.length;
+  const survivedPct = totalScenarios > 0
+    ? Math.round((decision.contingency.survivingScenarios.length / totalScenarios) * 100)
+    : 0;
 
   const exportMarkdown = () => {
     const md = [
       `# N−1 Decision Report: ${decision.title}`,
       '',
-      `**Outcome:** ${decision.outcome}`,
+      `**Policy Status:** ${reportStatus.label} (${decision.outcome})`,
+      `**Apparent Agent Agreement:** ${supportingAgents}/${totalAgents} agents`,
+      `**Verified Independent Roots:** ${uniqueRoots}`,
       `**Resilience Margin:** R = ${decision.contingency.resilienceMargin ?? 'N/A'} (Required R ≥ ${decision.policy.requiredResilienceMargin})`,
+      `**Contingencies Survived:** ${survivedPct}% (${decision.contingency.survivingScenarios.length}/${totalScenarios})`,
       `**Updated:** ${decision.updatedAt}`,
       decision.isControlledFixture ? `**Fixture Notice:** ${decision.fixtureLabel}` : '',
+      '',
+      '> A resilient decision satisfies the configured evidence policy under the modeled fault set. It is not guaranteed to be factually true.',
       '',
       '## Request',
       decision.request,
@@ -49,6 +107,9 @@ export function DecisionReport({ decision }: { decision: DecisionRecord }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <span className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide ${reportStatus.cls}`}>
+                {reportStatus.label}
+              </span>
               <OutcomeBadge outcome={decision.outcome} />
               <ResilienceIndicator
                 margin={decision.contingency.resilienceMargin}
@@ -56,7 +117,7 @@ export function DecisionReport({ decision }: { decision: DecisionRecord }) {
               />
               {decision.isControlledFixture && (
                 <span className="rounded border border-[#f2ede6]/16 bg-[#1f1d1a] px-2 py-0.5 text-[11px] font-medium text-[#f2ede6]/80">
-                  Controlled Test Fixture
+                  Controlled Scenario — Not Live Data
                 </span>
               )}
             </div>
@@ -66,12 +127,10 @@ export function DecisionReport({ decision }: { decision: DecisionRecord }) {
             <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-[#f2ede6]/80">
               {decision.outcomeReasons.join(' ')}
             </p>
-            {decision.outcome === 'ALLOW' && (
-              <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#f2ede6]/62">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#ff8a3d]" aria-hidden="true" />
-                An ALLOW result means the configured evidence policy is satisfied. It does not independently authorise an external action.
-              </p>
-            )}
+            <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#f2ede6]/62">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#ff8a3d]" aria-hidden="true" />
+              A resilient result means the configured evidence policy is satisfied under the modeled fault set; it does NOT guarantee factual truth or independently authorise an external action.
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
