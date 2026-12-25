@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T08:01:59.061Z",
+  "generatedAt": "2026-12-25T08:09:07.843Z",
   "trialCount": 20,
   "limitations": [
     "Synthetic controlled benchmark suite (N=20 trials) exercising deterministic evidence policies and declared failure domains.",
@@ -40,7 +40,7 @@
       "validRejected": 3,
       "quarantined": 13,
       "falseConsensusAdmissionRate": 0.429,
-      "avgLatencyMs": 0.017,
+      "avgLatencyMs": 0.015,
       "additionalAgentCalls": 0,
       "repairAttempts": 0,
       "repairSuccesses": 0
@@ -53,7 +53,7 @@
       "validRejected": 0,
       "quarantined": 7,
       "falseConsensusAdmissionRate": 0,
-      "avgLatencyMs": 1.372,
+      "avgLatencyMs": 1.653,
       "additionalAgentCalls": 3,
       "repairAttempts": 3,
       "repairSuccesses": 3

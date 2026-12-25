@@ -1,0 +1,43 @@
+name: Deploy N-1 Public Agentic Sites (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble public agentic web deployment
+        run: |
+          mkdir -p _site/evidence-peer _site/verification-peer _site/schemas
+          cp -r apps/web/public/* _site/
+          mv _site/landing.html _site/index.html
+          cp -r apps/evidence-peer/public/* _site/evidence-peer/
+          cp -r apps/verification-peer/public/* _site/verification-peer/
+          cp schemas/evidence-receipt.schema.json _site/schemas/evidence-receipt.schema.json
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

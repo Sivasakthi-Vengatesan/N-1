@@ -1,0 +1,12 @@
+{
+  "profile": "wwaw-mvp-0.3",
+  "origin": "https://sivasakthi-vengatesan.github.io/N-1/verification-peer",
+  "peers": [
+    {
+      "id": "n-minus-1-orchestrator",
+      "manifestUrl": "https://sivasakthi-vengatesan.github.io/N-1/agent-manifest.json",
+      "relationship": "verifier",
+      "consentRequired": true
+    }
+  ]
+}

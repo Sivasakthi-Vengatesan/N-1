@@ -41,10 +41,11 @@
     document.getElementById('btnReceipt').onclick = async () => out.textContent = JSON.stringify(await siteActions.issue_evidence_receipt({ version: ver.value }), null, 2);
     window.addEventListener('message', async (ev) => {
       if (!ev.data || ev.data.type !== 'n1-peer-action') return;
+      const requestId = String(ev.data.requestId || '');
       const fn = siteActions[ev.data.action];
-      if (!fn) return ev.source?.postMessage({ type: 'n1-peer-result', id: ev.data.id, ok: false, error: 'Action not allowlisted' }, ev.origin || '*');
+      if (!fn) return ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: false, error: 'Action not allowlisted' }, ev.origin || '*');
       const res = await fn(ev.data.params || {});
-      ev.source?.postMessage({ type: 'n1-peer-result', id: ev.data.id, ok: true, result: res }, ev.origin || '*');
+      ev.source?.postMessage({ type: 'n1-peer-result', requestId, ok: true, result: res }, ev.origin || '*');
     });
   </script>
 </body>

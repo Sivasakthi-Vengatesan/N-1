@@ -1,16 +1,16 @@
 {
   "profile": "wwaw-mvp-0.3",
-  "origin": "https://nminus1.local",
+  "origin": "https://sivasakthi-vengatesan.github.io/N-1",
   "peers": [
     {
       "id": "evidence-acquisition-peer",
-      "manifestUrl": "https://evidence-peer.nminus1.local/agent-manifest.json",
+      "manifestUrl": "https://sivasakthi-vengatesan.github.io/N-1/evidence-peer/agent-manifest.json",
       "relationship": "evidence-provider",
       "consentRequired": true
     },
     {
       "id": "independent-verification-peer",
-      "manifestUrl": "https://verification-peer.nminus1.local/agent-manifest.json",
+      "manifestUrl": "https://sivasakthi-vengatesan.github.io/N-1/verification-peer/agent-manifest.json",
       "relationship": "independent-verifier",
       "consentRequired": true
     }

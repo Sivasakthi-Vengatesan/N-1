@@ -1,5 +1,5 @@
 method,total,falseApproved,falseRejected,abstained,falseApprovalRate,falseRejectionRate,extraCalls,repairsSucceeded,avgLatencyMs
-"Majority Voting",120,84,0,0,1,0,0,0,0.0046
-"Provenance-Aware Voting",120,12,12,84,0.143,0.333,0,0,0.0134
-"N−1 Without Repair",120,0,12,60,0,0.333,0,0,0.6042
-"N−1 With Repair",120,0,0,48,0,0,12,12,0.5707
+"Majority Voting",120,84,0,0,1,0,0,0,0.0055
+"Provenance-Aware Voting",120,12,12,84,0.143,0.333,0,0,0.0125
+"N−1 Without Repair",120,0,12,60,0,0.333,0,0,0.7013
+"N−1 With Repair",120,0,0,48,0,0,12,12,0.7212
