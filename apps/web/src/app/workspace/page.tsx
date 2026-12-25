@@ -167,7 +167,7 @@ export default function DecisionWorkspacePage() {
           },abort.signal);
         } catch(error) {
           logAuditEvent({type:'AGENT_INVOKED',result:'ERROR',parentExecutionId:res.record.id,
-            agentId:'review/Review interrupted',summary:abort.signal.aborted?'Stopped':String(error)+' · Check model availability and network access.'});
+            agentId:'review/Review interrupted',summary:abort.signal.aborted?'Stopped':String(error)});
         } finally { setReviewing(false); }
       }
       setStage('evidence');

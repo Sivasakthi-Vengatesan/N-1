@@ -291,6 +291,7 @@ export async function analyzeLiveGitHubRepository(params: {
       { fetchImpl: params.fetchImpl },
     );
     if (jobsRes.rateLimit.remaining !== null) latestRateLimit = jobsRes.rateLimit;
+    if (!jobsRes.ok) warnings.push(`Workflow jobs endpoint note: ${jobsRes.error}`);
     if (jobsRes.ok && jobsRes.data?.jobs) {
       for (const j of jobsRes.data.jobs) {
         if (!j.head_sha || j.head_sha === sha) jobs.push(j);

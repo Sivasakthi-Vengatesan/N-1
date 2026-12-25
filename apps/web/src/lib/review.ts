@@ -31,6 +31,7 @@ export async function inspectPeer(site: string, repo: string, sha: string) {
 
 export async function reviewRelease(d:DecisionRecord, m:LiveGitHubMetrics, mode:ReviewMode,
   config:ProviderConfig, publish:(note:Note)=>void, signal:AbortSignal) {
+  if(m.warnings?.some(w=>w.includes('endpoint note:'))) throw Error('Incomplete GitHub data. Retry when the endpoints are available. No model calls were made.');
   const local = mode === 'local';
   if (local && !['localhost','127.0.0.1'].includes(location.hostname)) throw Error('Local model requires a local workspace.');
   const router = config.provider === 'openrouter' ? 'https://openrouter.ai/api/v1' :
@@ -57,7 +58,11 @@ export async function reviewRelease(d:DecisionRecord, m:LiveGitHubMetrics, mode:
     const data=await response.json();
     const text=local?data.message?.content:data.choices?.[0]?.message?.content;
     if (typeof text!=='string'||!text.trim()) throw Error(role+' returned no analysis');
-    const note={role,text:text.trim().slice(0,800),sources,model};
+    const verdict=/\b(?:allow|quarantine|block|(?:not |is )?ready for (?:release|deployment)|safe to (?:release|deploy))\b/i;
+    const finding=verdict.test(text)
+      ? 'Model recommendation withheld. Only the policy engine can determine release readiness.'
+      : text.trim().slice(0,800);
+    const note={role,text:finding,sources,model};
     notes.push(note);
     publish(note);
     return note.text;
@@ -65,9 +70,15 @@ export async function reviewRelease(d:DecisionRecord, m:LiveGitHubMetrics, mode:
   const commit=m.resolvedCommitSha;
   const base='https://api.github.com/repos/'+m.repoFullName;
   const manifest=await fetch(base+'/contents/package.json?ref='+commit,{signal:AbortSignal.any([signal,AbortSignal.timeout(10000)]),redirect:'error'});
-  let inventory:unknown={manifestStatus:manifest.status};
+  if (!manifest.ok && manifest.status!==404) {
+    const reset=Number(manifest.headers.get('x-ratelimit-reset'));
+    const retry=reset? ' Retry after '+new Date(reset*1000).toLocaleTimeString()+'.':' Retry later.';
+    throw Error('GitHub package inventory unavailable (HTTP '+manifest.status+'). No model calls were made.'+retry);
+  }
+  let inventory:unknown='No package.json visible at repository root. Dependency inventory unknown.';
   if(manifest.ok){
     const file=await manifest.json();
+    inventory='Root package.json exists but could not be inspected.';
     if(file.encoding==='base64'&&file.size<250000){
       try {
         const pkg=JSON.parse(atob(file.content));

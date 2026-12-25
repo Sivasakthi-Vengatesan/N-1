@@ -31,6 +31,7 @@ export function ReviewPanel({busy,stop}:{busy:boolean;stop:()=>void}) {
   return <section className="space-y-3 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 text-[12.5px] text-[#f2ede6]">
     <h2 className="type-section-heading">Release review · {d.outcome}</h2>
     <p>{d.outcomeReasons.join(' ')}</p>
+    {d.limitations.filter(s=>s.includes('endpoint note:')).map((warning,i)=><p key={i} className="text-[#f87171]">Partial evidence · {warning}</p>)}
     {(busy||count>0)&&<p role="status" className="text-[#ff8a3d]">{count}/5 AI reviews · {busy?'Running':count===5?'Complete':'Incomplete'} · Advisory only</p>}
     {busy&&<button className={button} onClick={stop}>Stop AI review</button>}
     {entries.map(e=><div key={e.id} className="break-words border-t border-white/10 pt-2">

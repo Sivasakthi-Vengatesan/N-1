@@ -32,3 +32,17 @@ test('hosted review passes specialist findings to the verifier and keeps the key
   expect(prompts[4]).toContain('QUARANTINE');
   expect(decision.outcome).toBe('QUARANTINE');
 });
+
+test('GitHub access failures stop review before any model call',async()=>{
+  const urls:string[]=[];
+  vi.stubGlobal('fetch',async(url:string)=>{
+    urls.push(url);
+    return url==='/agent-network.json'?Response.json(network):new Response(null,{status:403});
+  });
+  await expect(reviewRelease({} as Parameters<typeof reviewRelease>[0],
+    {repoFullName:'example/sample',resolvedCommitSha:'a'.repeat(40)} as Parameters<typeof reviewRelease>[1],
+    'byok-hosted',{provider:'openrouter',model:'test-model',apiKeyInMemory:'test-only'} as Parameters<typeof reviewRelease>[3],
+    ()=>{},new AbortController().signal)).rejects.toThrow('HTTP 403');
+  expect(urls).toHaveLength(2);
+  expect(urls.some(url=>url.includes('openrouter'))).toBe(false);
+});
