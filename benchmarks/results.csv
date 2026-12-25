@@ -1,5 +1,5 @@
 method,totalTrials,falseConsensusAdmitted,unsupportedAdmitted,validRejected,quarantined,falseConsensusAdmissionRate,avgLatencyMs,additionalAgentCalls,repairAttempts,repairSuccesses
-"1. Majority Voting",20,7,13,0,0,1,0.014,0,0,0
-"2. Capability-Only Discovery",20,7,7,0,0,1,0.002,0,0,0
+"1. Majority Voting",20,7,13,0,0,1,0.009,0,0,0
+"2. Capability-Only Discovery",20,7,7,0,0,1,0.001,0,0,0
 "3. Provenance Deduplication",20,3,3,3,13,0.429,0.019,0,0,0
-"4. N−1 Contingency + Active Repair",20,0,0,0,7,0,1.311,3,3,3
+"4. N−1 Contingency + Active Repair",20,0,0,0,7,0,1.387,3,3,3

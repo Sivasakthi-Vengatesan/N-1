@@ -39,6 +39,7 @@ const WORKSPACE_NAV: NavItem[] = [
 
 const DEV_NAV: NavItem[] = [
   { href: '/protocol', label: 'Evidence Protocol', icon: FileCode2 },
+  { href: '/verify', label: 'Public Verifier', icon: FileCheck2 },
   { href: '/developers', label: 'SDK & API Docs', icon: Code2 },
 ];
 
