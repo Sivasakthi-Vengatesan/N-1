@@ -4,7 +4,7 @@ import { evaluateDecision } from '@n1/sdk';
 import { useN1Store } from '@/lib/store';
 import { inspectPeer, peerSites } from '@/lib/review';
 
-export function ReviewPanel({busy,stop}:{busy:boolean;stop:()=>void}) {
+export function ReviewPanel({busy,stop,progress}:{busy:boolean;progress:string;stop:()=>void}) {
   const {activeDecision:d, auditEvents,logAuditEvent}=useN1Store();
   const [sites,setSites]=useState<(string|undefined)[]>([]);
   const [pending,setPending]=useState(false);
@@ -32,7 +32,7 @@ export function ReviewPanel({busy,stop}:{busy:boolean;stop:()=>void}) {
     <h2 className="type-section-heading">Release review · {d.outcome}</h2>
     <p>{d.outcomeReasons.join(' ')}</p>
     {d.limitations.filter(s=>s.includes('endpoint note:')).map((warning,i)=><p key={i} className="text-[#f87171]">Partial evidence · {warning}</p>)}
-    {(busy||count>0)&&<p role="status" className="text-[#ff8a3d]">{count}/5 AI reviews · {busy?'Running':count===5?'Complete':'Incomplete'} · Advisory only</p>}
+    {(busy||count>0)&&<p role="status" className="text-[#ff8a3d]">{count}/5 AI reviews · {busy?(progress||'Running'):count===5?'Complete':'Incomplete'} · Advisory only</p>}
     {busy&&<button className={button} onClick={stop}>Stop AI review</button>}
     {entries.map(e=><div key={e.id} className="break-words border-t border-white/10 pt-2">
       <b className={e.result==='OK'?'text-[#ff8a3d]':'text-[#f87171]'}>{e.agentId?.slice(7)}</b> {e.payload?.evidence!=null&&<span className="font-mono text-xs">{String(e.payload.evidence)}</span>}<div>{e.summary}</div>

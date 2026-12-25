@@ -17,11 +17,11 @@ signed exercise demonstrates how a new independent source can repair a decision.
 ## Browser demonstration outline for the entrant
 
 * 0–15 seconds. Open the [site](https://sivasakthi-vengatesan.github.io/N-1/).
-  Ask why two agreeing agents could still be wrong. Open Chat with agents
-  and show the network tools. Keep credentials off screen.
+  Ask why two agreeing agents could still be wrong. Open the free Decision Workspace
+  and show the live repository input. Keep credentials off screen.
 * 15–45 seconds. Show a completed five-role investigation in the workspace.
   Expand Inputs and model. Explain how the verifier receives the CI and
-  dependency findings. Use the local model if no provider key is available.
+  dependency findings. Use the default free browser model. No provider key is needed.
 * 45–75 seconds. Show the evidence roots and the shared provider. Approve
   one peer check, simulate the GitHub outage and restore the evidence.
 * 75–100 seconds. Open Request and run the separate controlled recovery

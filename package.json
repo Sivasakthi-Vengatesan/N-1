@@ -8,6 +8,8 @@
     "apps/web"
   ],
   "scripts": {
+    "predev": "node scripts/prepare-model.mjs",
+    "prebuild": "node scripts/prepare-model.mjs",
     "dev": "npm run dev --workspace=apps/web",
     "build": "npm run build --workspace=apps/web",
     "start": "npm run start --workspace=apps/web",

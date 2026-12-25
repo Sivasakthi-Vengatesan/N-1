@@ -69,7 +69,7 @@ export function AppSidebar({
         ? { dot: 'bg-[#60a5fa]', text: 'Testing…', sub: providerConfig.provider }
         : providerConfig.status === 'error'
           ? { dot: 'bg-[#f87171]', text: 'Connection error', sub: providerConfig.provider }
-          : { dot: 'bg-[#78716c]', text: 'Not configured', sub: 'Deterministic mode' };
+          : { dot: 'bg-[#78716c]', text: 'Browser AI available', sub: 'MiniLM · No key needed' };
 
   const renderSection = (title: string, items: NavItem[]) => (
     <div className="mb-5">

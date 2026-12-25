@@ -47,3 +47,36 @@ test('GitHub access failures stop review before any model call',async()=>{
   expect(urls).toHaveLength(2);
   expect(urls.some(url=>url.includes('openrouter'))).toBe(false);
 });
+
+test('browser mode passes findings between five roles without sending credentials or contacting an inference API',async()=>{
+  const inputs:string[]=[];
+  const notes:Note[]=[];
+  const terminate=vi.fn();
+  class Browser {
+    onmessage?: (event:{data:{code:string}})=>void;
+    terminate=terminate;
+    postMessage({context,choices}:{context:string;choices:Record<string,string>}) {
+      inputs.push(context);
+      this.onmessage?.({data:{code:Object.keys(choices)[0]!}});
+    }
+  }
+  vi.stubGlobal('Worker',Browser);
+  const urls:string[]=[];
+  vi.stubGlobal('fetch',async(url:string,options:RequestInit)=>{
+    urls.push(url);
+    expect(new Headers(options.headers).has('authorization')).toBe(false);
+    return url==='/agent-network.json'?Response.json(network):new Response(null,{status:404});
+  });
+  const decision={request:'Assess this commit',receipts:[],contingency:{resilienceMargin:2,failureDomainMargin:1},outcome:'QUARANTINE',outcomeReasons:['shared origin']};
+  await reviewRelease(decision as Parameters<typeof reviewRelease>[0],
+    {repoFullName:'example/sample',resolvedCommitSha:'a'.repeat(40)} as Parameters<typeof reviewRelease>[1],
+    'browser',{provider:'none',apiKeyInMemory:'must-not-leak'} as Parameters<typeof reviewRelease>[3],
+    note=>notes.push(note),new AbortController().signal);
+  expect(urls).toHaveLength(2);
+  expect(inputs).toHaveLength(5);
+  expect(inputs.join('')).not.toContain('must-not-leak');
+  expect(inputs[3]).toContain(notes[1]!.text);
+  expect(inputs[3]).toContain(notes[2]!.text);
+  expect(inputs[4]).toContain(notes[3]!.text);
+  expect(terminate).toHaveBeenCalledOnce();
+});

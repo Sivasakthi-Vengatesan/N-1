@@ -62,7 +62,15 @@ Choose a public repository and run the decision flow. The evidence-only option
 uses public GitHub API calls. A signed collector receipt establishes integrity,
 not independent corroboration.
 
-For five real inference calls choose the local Qwen option with Ollama serving
+The default Live GitHub mode runs five MiniLM neural ranking passes in a browser worker.
+Select Execute Decision Flow. No provider, installation or API key is needed.
+The first run fetches about 35 MB from the site. Each role embeds its task,
+evidence and previous findings, then selects a follow-up by cosine similarity.
+The browser downloads one shared encoder. This is semantic ranking, not text generation.
+GitHub public API limits apply. Separate general-purpose chat requires a provider.
+Builds download checksum-pinned assets via scripts/prepare-model.mjs.
+
+For optional generative inference choose the local Qwen option with Ollama serving
 `qwen3.5:2b` on loopback, or configure OpenRouter or Otari and a model in
 Settings and choose hosted review. Each role is a separate model request using
 the published network instructions and selected upstream findings. These roles

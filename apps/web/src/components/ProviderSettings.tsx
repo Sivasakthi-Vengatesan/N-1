@@ -43,7 +43,7 @@ export function ProviderSettings() {
             onChange={(e) => updateProviderConfig({ provider: e.target.value as InferenceProviderId })}
             className="mt-1.5 h-9 w-full rounded-md border border-[#f2ede6]/16 bg-[#161514] px-2.5 text-[13px] text-[#f2ede6]"
           >
-            <option value="none">None (deterministic mode only)</option>
+            <option value="none">None (free browser AI available)</option>
             <option value="mozilla-otari">Mozilla Otari (hosted)</option>
             <option value="openrouter">OpenRouter (hosted)</option>
             <option value="custom-https">Other OpenAI-compatible HTTPS provider</option>

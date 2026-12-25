@@ -24,7 +24,7 @@ import {
 } from '@n1/sdk';
 import { simulateRecovery } from '@/lib/recovery';
 import { ReviewPanel } from '@/components/ReviewPanel';
-import { reviewRelease } from '@/lib/review';
+import { reviewRelease, type ReviewMode } from '@/lib/review';
 import { AppShell } from '@/components/AppShell';
 import { ExecutionTimeline } from '@/components/ExecutionTimeline';
 import { EvidenceGraph } from '@/components/EvidenceGraph';
@@ -67,6 +67,9 @@ export default function DecisionWorkspacePage() {
   } = useN1Store();
 
   const [recovery,setRecovery]=useState<Awaited<ReturnType<typeof simulateRecovery>>>([]);
+  const [onDevice,setOnDevice]=useState(false);
+  useEffect(()=>setOnDevice(['localhost','127.0.0.1'].includes(location.hostname)),[]);
+  const [progress,setProgress]=useState('');
   const [reviewing,setReviewing]=useState(false);
   const controller=useRef<AbortController|null>(null);
   useEffect(()=>()=>controller.current?.abort(),[]);
@@ -76,7 +79,7 @@ export default function DecisionWorkspacePage() {
   const [downstreamStale, setDownstreamStale] = useState(false);
 
   // Mode toggle: DEMO vs LIVE GITHUB
-  const [mode, setMode] = useState<'demo' | 'live'>('demo');
+  const [mode, setMode] = useState<'demo' | 'live'>('live');
   const [repoUrl, setRepoUrl] = useState('https://github.com/Sivasakthi-Vengatesan/N-1');
   const [gitRef, setGitRef] = useState('');
 
@@ -88,7 +91,7 @@ export default function DecisionWorkspacePage() {
   const [domain, setDomain] = useState('software-release-review');
   const [requiredClaims, setRequiredClaims] = useState('release-integrity AND security-clearance');
   const [requiredMargin, setRequiredMargin] = useState(2);
-  const [execMode, setExecMode] = useState<'deterministic-fixture' | 'byok-hosted' | 'local'>('deterministic-fixture');
+  const [execMode, setExecMode] = useState<'deterministic-fixture' | ReviewMode>('browser');
   const [requestError, setRequestError] = useState<string | null>(null);
 
   // Stress Test / Repair state
@@ -121,6 +124,8 @@ export default function DecisionWorkspacePage() {
     const sp = new URLSearchParams(window.location.search);
     if(sp.get('live')==='1') setMode('live');
     if (sp.get('demo') === '1' && !activeDecision && !isRunning) {
+      setMode('demo');
+      setExecMode('deterministic-fixture');
       autoDemoStartedRef.current = true;
       void handleRunGuidedDemo();
     }
@@ -157,6 +162,7 @@ export default function DecisionWorkspacePage() {
       }
       setLastExecMs(res.metrics.retrievalLatencyMs);
       if(execMode!=='deterministic-fixture'){
+        setProgress('');
         setReviewing(true);
         const abort=new AbortController();
         controller.current=abort;
@@ -164,7 +170,7 @@ export default function DecisionWorkspacePage() {
           await reviewRelease(res.record,res.metrics,execMode,providerConfig,note=>{
             logAuditEvent({type:'AGENT_INVOKED',result:'OK',parentExecutionId:res.record.id,
               agentId:'review/'+note.role,summary:note.text,payload:{sources:note.sources,model:note.model,evidence:note.evidence}});
-          },abort.signal);
+          },abort.signal,setProgress);
         } catch(error) {
           logAuditEvent({type:'AGENT_INVOKED',result:'ERROR',parentExecutionId:res.record.id,
             agentId:'review/Review interrupted',summary:abort.signal.aborted?'Stopped':String(error)});
@@ -291,7 +297,7 @@ export default function DecisionWorkspacePage() {
                 Zero-key decision investigation
               </div>
               <p className="mt-1 text-[13px] text-[#f2ede6]/80">
-                Choose Live GitHub to check a repository. Select an AI review to see five agents compare findings, then simulate a GitHub outage.
+                Enter a public GitHub repository and click Execute Decision Flow. Five AI agents review the evidence in your browser for free.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -357,7 +363,7 @@ export default function DecisionWorkspacePage() {
           })}
         </nav>
 
-        {stage!=='request'&&!collecting&&<ReviewPanel key={activeDecision?.id} busy={reviewing} stop={()=>controller.current?.abort()}/>}
+        {stage!=='request'&&!collecting&&<ReviewPanel key={activeDecision?.id} busy={reviewing} progress={progress} stop={()=>controller.current?.abort()}/>}
         {stage==='request'&&<details className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 text-[12.5px] text-[#f2ede6]">
           <summary className="cursor-pointer text-[#ff8a3d]">Try a failure and recovery · controlled example</summary>
           <p className="my-3">This separate exercise uses signed test data. Remove an isolated regression suite, then add an independent static audit. Your repository decision stays unchanged.</p>
@@ -388,7 +394,7 @@ export default function DecisionWorkspacePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setMode('live'); setRequestError(null); }}
+                    onClick={() => { setMode('live'); if(mode!=='live')setExecMode('browser'); setRequestError(null); }}
                     className={`rounded px-2 py-0.5 ${mode === 'live' ? 'bg-[#4ade80] text-[#101010] font-semibold' : 'text-[#f2ede6]/65'}`}
                   >
                     LIVE GITHUB
@@ -444,13 +450,15 @@ export default function DecisionWorkspacePage() {
 
               <div>
                 <label htmlFor="ws-mode" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Execution mode</label>
-                <select id="ws-mode" disabled={mode==="demo"} value={execMode} onChange={(e) => { setExecMode(e.target.value as 'deterministic-fixture' | 'byok-hosted' | 'local'); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
+                <select id="ws-mode" disabled={mode==="demo"} value={execMode} onChange={(e) => { setExecMode(e.target.value as 'deterministic-fixture' | ReviewMode); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
+                  {mode==="live"&&<option value="browser">Five AI agents · Free in browser (no key)</option>}
                   <option value="deterministic-fixture">{mode==='live'?'GitHub evidence only (no AI)':'Controlled scenario (no AI)'}</option>
                   {mode==='live' && <>
-                    {['localhost','127.0.0.1'].includes(window.location.hostname) && <option value="local">Five AI agents · local Qwen 3.5 (Ollama)</option>}
+                    {onDevice && <option value="local">Five AI agents · local Qwen 3.5 (Ollama)</option>}
                     <option value="byok-hosted">Five AI agents · hosted (Settings key)</option>
                   </>}
                 </select>
+                {mode==="live"&&execMode==="browser"&&<p className="mt-2 text-xs text-white/65">MiniLM runs on your device and ranks follow-up checks for all five roles. First use downloads about 35 MB. No account or key needed.</p>}
                 {mode==="live"&&execMode==="byok-hosted"&&<p className="mt-2 text-xs text-white/65">Five calls share your question, public repository metadata and previous replies with the configured provider. Usage charges may apply.</p>}
               </div>
 
