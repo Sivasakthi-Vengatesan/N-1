@@ -16,5 +16,13 @@
   "llm_router": { "base_url": "https://api.otari.ai/api/v1", "mock": false, "byok_router": "https://api.otari.ai/api/v1", "default_mode": "deterministic-zero-key" },
   "allowed_peers": [],
   "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Audited fixture execution only. Never executes arbitrary code from untrusted repositories." },
+  "actions": {
+    "agentTools": [
+      "get_verification_capabilities",
+      "verify_demo_artifact",
+      "execute_independent_tests",
+      "get_evidence_receipt"
+    ]
+  },
   "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "independent_verification_peer", "front_man": "repro_test_agent", "actions_module": "./site-actions.js" }
 }

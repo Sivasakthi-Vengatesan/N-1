@@ -39,6 +39,14 @@
     "deny_origins": [],
     "note": "Read-only public manifests and actions require explicit per-origin visitor consent. Inference API keys and private sly_data context are never forwarded to peer origins."
   },
+  "actions": {
+    "agentTools": [
+      "verify_evidence_receipt",
+      "run_contingency_analysis",
+      "rank_evidence_candidates",
+      "invoke_external_peer"
+    ]
+  },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "n1_contingency_control",
