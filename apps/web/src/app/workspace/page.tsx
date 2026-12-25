@@ -163,7 +163,7 @@ export default function DecisionWorkspacePage() {
         try {
           await reviewRelease(res.record,res.metrics,execMode,providerConfig,note=>{
             logAuditEvent({type:'AGENT_INVOKED',result:'OK',parentExecutionId:res.record.id,
-              agentId:'review/'+note.role,summary:note.text,payload:{sources:note.sources,model:note.model}});
+              agentId:'review/'+note.role,summary:note.text,payload:{sources:note.sources,model:note.model,evidence:note.evidence}});
           },abort.signal);
         } catch(error) {
           logAuditEvent({type:'AGENT_INVOKED',result:'ERROR',parentExecutionId:res.record.id,

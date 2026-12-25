@@ -35,7 +35,7 @@ export function ReviewPanel({busy,stop}:{busy:boolean;stop:()=>void}) {
     {(busy||count>0)&&<p role="status" className="text-[#ff8a3d]">{count}/5 AI reviews · {busy?'Running':count===5?'Complete':'Incomplete'} · Advisory only</p>}
     {busy&&<button className={button} onClick={stop}>Stop AI review</button>}
     {entries.map(e=><div key={e.id} className="break-words border-t border-white/10 pt-2">
-      <b className={e.result==='OK'?'text-[#ff8a3d]':'text-[#f87171]'}>{e.agentId?.slice(7)}</b> {e.summary}
+      <b className={e.result==='OK'?'text-[#ff8a3d]':'text-[#f87171]'}>{e.agentId?.slice(7)}</b> {e.payload?.evidence!=null&&<span className="font-mono text-xs">{String(e.payload.evidence)}</span>}<div>{e.summary}</div>
       {e.payload?.model!=null&&<details className="mt-1 text-white/65"><summary>Inputs and model</summary>{String(e.payload.model)} · {String(e.payload.sources)}</details>}
     </div>)}
     <div className="flex flex-wrap gap-2">
