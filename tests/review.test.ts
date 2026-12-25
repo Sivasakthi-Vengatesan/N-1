@@ -14,7 +14,7 @@ test('hosted review passes specialist findings to the verifier and keeps the key
       const prompt=String(options.body);
       expect(prompt).not.toContain('test-only');
       prompts.push(prompt);
-      return Response.json({choices:[{message:{content:'reply-'+prompts.length}}]});
+      return Response.json({choices:[{message:{content:['PIN','REBUILD','WORKSPACES','OUTAGE','unverified history of failures'][prompts.length-1]}}]});
     }
     expect(auth).toBeNull();
     if(url==='/agent-network.json')return Response.json(network);
@@ -26,10 +26,11 @@ test('hosted review passes specialist findings to the verifier and keeps the key
     'byok-hosted',{provider:'openrouter',model:'test-model',apiKeyInMemory:'test-only'} as Parameters<typeof reviewRelease>[3],
     n=>notes.push(n),new AbortController().signal);
   expect(notes).toHaveLength(5);
-  expect(prompts[3]).toContain('reply-2');
-  expect(prompts[3]).toContain('reply-3');
-  expect(prompts[4]).toContain('reply-4');
+  expect(prompts[3]).toContain('Repeat the build outside');
+  expect(prompts[3]).toContain('Inspect nested package manifests');
+  expect(prompts[4]).toContain('Simulate a GitHub outage');
   expect(prompts[4]).toContain('QUARANTINE');
+  expect(notes[4]?.text).toBe('No valid follow-up selected.');
   expect(decision.outcome).toBe('QUARANTINE');
 });
 

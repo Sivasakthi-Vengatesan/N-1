@@ -66,7 +66,9 @@ For five real inference calls choose the local Qwen option with Ollama serving
 `qwen3.5:2b` on loopback, or configure OpenRouter or Otari and a model in
 Settings and choose hosted review. Each role is a separate model request using
 the published network instructions and selected upstream findings. These roles
-share a model and do not count as independent sources. Only the deterministic
+share a model and do not count as independent sources. Each chooses one
+follow-up from a role-specific list. Only measured values and validated options
+are shown in the review. Free-form chat is separate from the release decision. Only the deterministic
 policy engine issues the release verdict. The dependency inventory covers the
 root package.json only. Never enter secrets in a question.
 
