@@ -11,7 +11,7 @@ export function ProviderSettings() {
         <div>
           <h2 className="text-[16px] font-semibold text-[#f2ede6]">Hosted inference provider</h2>
           <p className="mt-0.5 text-[12.5px] text-[#f2ede6]/62">
-            Bring-your-own-key (BYOK) kept strictly in browser memory. Local inference (Ollama) is disallowed.
+            Bring-your-own-key (BYOK) kept strictly in browser memory. Local Qwen is available separately on a local workspace.
           </p>
         </div>
         <span

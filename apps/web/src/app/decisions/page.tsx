@@ -37,7 +37,7 @@ export default function DecisionsListPage() {
             {decisions.map((d) => (
               <Link
                 key={d.id}
-                href={`/decisions/${d.id}`}
+                href={`/decisions/${process.env.NEXT_PUBLIC_PAGES_BASE ? "detail/?id=" : ""}${d.id}`}
                 onClick={() => setActiveDecisionId(d.id)}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 transition-colors hover:border-[#ff8a3d]/50"
               >

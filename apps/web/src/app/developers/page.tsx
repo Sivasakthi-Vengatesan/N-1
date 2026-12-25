@@ -96,31 +96,31 @@ const check = await verifyEvidenceReceipt(receipt, {
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <a
-              href="/agent-manifest.json"
+              href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/agent-manifest.json"}
               className="rounded-md border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 font-mono text-[12px] text-[#f2ede6] hover:border-[#ff8a3d]/50"
             >
               /agent-manifest.json
             </a>
             <a
-              href="/agent-network.json"
+              href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/agent-network.json"}
               className="rounded-md border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 font-mono text-[12px] text-[#f2ede6] hover:border-[#ff8a3d]/50"
             >
               /agent-network.json
             </a>
             <a
-              href="/links.json"
+              href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/links.json"}
               className="rounded-md border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 font-mono text-[12px] text-[#f2ede6] hover:border-[#ff8a3d]/50"
             >
               /links.json
             </a>
             <a
-              href="/actions.json"
+              href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/actions.json"}
               className="rounded-md border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 font-mono text-[12px] text-[#f2ede6] hover:border-[#ff8a3d]/50"
             >
               /actions.json
             </a>
             <a
-              href="/schemas/evidence-receipt.schema.json"
+              href={(process.env.NEXT_PUBLIC_PAGES_BASE || "") + "/schemas/evidence-receipt.schema.json"}
               className="rounded-md border border-[#f2ede6]/16 bg-[#101010] px-3 py-2 font-mono text-[12px] text-[#f2ede6] hover:border-[#ff8a3d]/50"
             >
               /schemas/evidence-receipt.schema.json

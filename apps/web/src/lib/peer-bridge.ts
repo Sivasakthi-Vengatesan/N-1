@@ -26,7 +26,7 @@ export type KeyTrustTier = 'PINNED_PUBLISHER' | 'EPHEMERAL_SESSION_KEY' | 'UNTRU
 
 export const ALLOWED_PEER_ACTIONS = new Set([
   'get_verification_capabilities',
-  'inspect_release_manifest',
+  'inspect_public_commit', 'inspect_release_manifest',
   'issue_evidence_receipt',
   'verify_demo_artifact',
   'execute_independent_tests',
@@ -268,6 +268,7 @@ export async function invokePeerActionViaFrame(
 
     const onMsg = (ev: MessageEvent) => {
       if (done) return;
+      if (ev.source !== iframe.contentWindow || ev.origin !== safe.origin) return;
       const check = validatePeerResponse(ev.data, safe.origin!, requestId, ev.origin, {
         expectedSource: iframe.contentWindow,
         actualSource: ev.source,

@@ -1,5 +1,6 @@
 'use client';
 
+import { WorkspaceBackup } from '@/components/WorkspaceBackup';
 import { Download, Trash2 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { ProviderSettings } from '@/components/ProviderSettings';
@@ -29,6 +30,7 @@ export default function SettingsPage() {
           </p>
         </div>
 
+        {!process.env.NEXT_PUBLIC_PAGES_BASE && <WorkspaceBackup />}
         <ProviderSettings />
 
         {/* Verification policy */}

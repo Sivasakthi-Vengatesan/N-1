@@ -22,6 +22,9 @@ import {
   type MinimalCutSet,
   type RankedCandidate,
 } from '@n1/sdk';
+import { simulateRecovery } from '@/lib/recovery';
+import { ReviewPanel } from '@/components/ReviewPanel';
+import { reviewRelease } from '@/lib/review';
 import { AppShell } from '@/components/AppShell';
 import { ExecutionTimeline } from '@/components/ExecutionTimeline';
 import { EvidenceGraph } from '@/components/EvidenceGraph';
@@ -54,7 +57,7 @@ export default function DecisionWorkspacePage() {
   const {
     activeDecision,
     rankedCandidates,
-    isRunning,
+    isRunning: collecting, providerConfig,
     runControlledFixtureAnalysis,
     runLiveGitHubAnalysis,
     liveGitHubMetrics,
@@ -63,24 +66,29 @@ export default function DecisionWorkspacePage() {
     logAuditEvent,
   } = useN1Store();
 
+  const [recovery,setRecovery]=useState<Awaited<ReturnType<typeof simulateRecovery>>>([]);
+  const [reviewing,setReviewing]=useState(false);
+  const controller=useRef<AbortController|null>(null);
+  useEffect(()=>()=>controller.current?.abort(),[]);
+  const isRunning=collecting||reviewing;
   const [stage, setStage] = useState<StageId>('request');
   const [version, setVersion] = useState(1);
   const [downstreamStale, setDownstreamStale] = useState(false);
 
   // Mode toggle: DEMO vs LIVE GITHUB
   const [mode, setMode] = useState<'demo' | 'live'>('demo');
-  const [repoUrl, setRepoUrl] = useState('https://github.com/datahub-project/datahub');
+  const [repoUrl, setRepoUrl] = useState('https://github.com/Sivasakthi-Vengatesan/N-1');
   const [gitRef, setGitRef] = useState('');
 
   // Request state (persists across stage navigation)
   const [title, setTitle] = useState('Release Review: @n1-demo/core v1.4.2');
   const [question, setQuestion] = useState(
-    'Verify whether the selected software package release is sufficiently supported for review.',
+    'Is this commit ready for release based on its CI results and independent evidence?',
   );
   const [domain, setDomain] = useState('software-release-review');
   const [requiredClaims, setRequiredClaims] = useState('release-integrity AND security-clearance');
   const [requiredMargin, setRequiredMargin] = useState(2);
-  const [execMode, setExecMode] = useState<'deterministic-fixture' | 'byok-hosted'>('deterministic-fixture');
+  const [execMode, setExecMode] = useState<'deterministic-fixture' | 'byok-hosted' | 'local'>('deterministic-fixture');
   const [requestError, setRequestError] = useState<string | null>(null);
 
   // Stress Test / Repair state
@@ -111,6 +119,7 @@ export default function DecisionWorkspacePage() {
   useEffect(() => {
     if (autoDemoStartedRef.current) return;
     const sp = new URLSearchParams(window.location.search);
+    if(sp.get('live')==='1') setMode('live');
     if (sp.get('demo') === '1' && !activeDecision && !isRunning) {
       autoDemoStartedRef.current = true;
       void handleRunGuidedDemo();
@@ -127,6 +136,7 @@ export default function DecisionWorkspacePage() {
 
   const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(isRunning)return;
     if (mode === 'live') {
       setRequestError(null);
       setDownstreamStale(false);
@@ -146,6 +156,20 @@ export default function DecisionWorkspacePage() {
         return;
       }
       setLastExecMs(res.metrics.retrievalLatencyMs);
+      if(execMode!=='deterministic-fixture'){
+        setReviewing(true);
+        const abort=new AbortController();
+        controller.current=abort;
+        try {
+          await reviewRelease(res.record,res.metrics,execMode,providerConfig,note=>{
+            logAuditEvent({type:'AGENT_INVOKED',result:'OK',parentExecutionId:res.record.id,
+              agentId:'review/'+note.role,summary:note.text,payload:{sources:note.sources,model:note.model}});
+          },abort.signal);
+        } catch(error) {
+          logAuditEvent({type:'AGENT_INVOKED',result:'ERROR',parentExecutionId:res.record.id,
+            agentId:'review/Review interrupted',summary:abort.signal.aborted?'Stopped':String(error)+' · Check model availability and network access.'});
+        } finally { setReviewing(false); }
+      }
       setStage('evidence');
       return;
     }
@@ -267,7 +291,7 @@ export default function DecisionWorkspacePage() {
                 Zero-key decision investigation
               </div>
               <p className="mt-1 text-[13px] text-[#f2ede6]/80">
-                Create a custom decision request below, or launch the clearly labeled controlled release-review demonstration with zero API keys.
+                Choose Live GitHub to check a repository. Select an AI review to see five agents compare findings, then simulate a GitHub outage.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -299,7 +323,7 @@ export default function DecisionWorkspacePage() {
             </span>
             <button
               type="button"
-              onClick={() => void handleRunGuidedDemo()}
+              onClick={() => setStage('request')}
               className="rounded border border-[#ff8a3d]/60 bg-[#ff8a3d] px-2.5 py-1 text-[11px] font-semibold text-[#101010]"
             >
               Re-run Analysis
@@ -333,6 +357,21 @@ export default function DecisionWorkspacePage() {
           })}
         </nav>
 
+        {stage!=='request'&&!collecting&&<ReviewPanel key={activeDecision?.id} busy={reviewing} stop={()=>controller.current?.abort()}/>}
+        {stage==='request'&&<details className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-4 text-[12.5px] text-[#f2ede6]">
+          <summary className="cursor-pointer text-[#ff8a3d]">Try a failure and recovery · controlled example</summary>
+          <p className="my-3">This separate exercise uses signed test data. Remove an isolated regression suite, then add an independent static audit. Your repository decision stays unchanged.</p>
+          <button className="rounded border border-white/20 px-3 py-2" onClick={async()=>{
+            try { setRecovery(await simulateRecovery()); }
+            catch(e){setRequestError(String(e));}
+          }}>Run recovery test</button>
+          <div role="status" className="mt-3 grid gap-3 sm:grid-cols-3">
+            {recovery.map((step,i)=><div key={i} className="rounded border border-white/10 p-3">
+              {['Baseline','Regression suite offline','Separate audit added'][i]}
+              <div className="mt-2"><OutcomeBadge outcome={step.outcome}/> · R = {step.margin} · {step.count} receipts</div>
+            </div>)}
+          </div>
+        </details>}
         {/* Stage 1: Request */}
         {stage === 'request' && (
           <div className="grid gap-4 lg:grid-cols-[420px_1fr]">
@@ -342,7 +381,7 @@ export default function DecisionWorkspacePage() {
                 <div className="inline-flex rounded border border-[#f2ede6]/16 bg-[#101010] p-0.5 text-[10.5px] font-mono">
                   <button
                     type="button"
-                    onClick={() => { setMode('demo'); setRequestError(null); }}
+                    onClick={() => { setMode('demo'); setExecMode('deterministic-fixture'); setRequestError(null); }}
                     className={`rounded px-2 py-0.5 ${mode === 'demo' ? 'bg-[#ff8a3d] text-[#101010] font-semibold' : 'text-[#f2ede6]/65'}`}
                   >
                     DEMO
@@ -386,7 +425,7 @@ export default function DecisionWorkspacePage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="ws-dom" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Domain</label>
-                  <input id="ws-dom" value={domain} onChange={(e) => { setDomain(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2.5 font-mono text-[11.5px] text-[#f2ede6]" />
+                  <input id="ws-dom" disabled={mode==="live"} value={domain} onChange={(e) => { setDomain(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2.5 font-mono text-[11.5px] text-[#f2ede6]" />
                 </div>
                 <div>
                   <label htmlFor="ws-margin" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Min independent roots</label>
@@ -400,15 +439,19 @@ export default function DecisionWorkspacePage() {
 
               <div>
                 <label htmlFor="ws-claims" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Required claims policy</label>
-                <input id="ws-claims" value={requiredClaims} onChange={(e) => { setRequiredClaims(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 font-mono text-[11.5px] text-[#f2ede6]" />
+                <input id="ws-claims" disabled={mode==="live"} value={mode==="live"?"CI evidence for this commit":requiredClaims} onChange={(e) => { setRequiredClaims(e.target.value); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-3 font-mono text-[11.5px] text-[#f2ede6]" />
               </div>
 
               <div>
                 <label htmlFor="ws-mode" className="block text-[11.5px] font-medium text-[#f2ede6]/80">Execution mode</label>
-                <select id="ws-mode" value={execMode} onChange={(e) => { setExecMode(e.target.value as 'deterministic-fixture' | 'byok-hosted'); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
-                  <option value="deterministic-fixture">Controlled scenario (zero-key deterministic)</option>
-                  <option value="byok-hosted">Hosted BYOK inference (requires key in /settings)</option>
+                <select id="ws-mode" disabled={mode==="demo"} value={execMode} onChange={(e) => { setExecMode(e.target.value as 'deterministic-fixture' | 'byok-hosted' | 'local'); markInputChanged(); }} className="mt-1 h-9 w-full rounded border border-[#f2ede6]/16 bg-[#101010] px-2 text-[12px] text-[#f2ede6]">
+                  <option value="deterministic-fixture">{mode==='live'?'GitHub evidence only (no AI)':'Controlled scenario (no AI)'}</option>
+                  {mode==='live' && <>
+                    {['localhost','127.0.0.1'].includes(window.location.hostname) && <option value="local">Five AI agents · local Qwen 3.5 (Ollama)</option>}
+                    <option value="byok-hosted">Five AI agents · hosted (Settings key)</option>
+                  </>}
                 </select>
+                {mode==="live"&&execMode==="byok-hosted"&&<p className="mt-2 text-xs text-white/65">Five calls share your question, public repository metadata and previous replies with the configured provider. Usage charges may apply.</p>}
               </div>
 
               {requestError && <p className="text-[12px] text-[#f87171]">{requestError}</p>}
@@ -536,7 +579,7 @@ export default function DecisionWorkspacePage() {
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#f2ede6]/16 bg-[#161514] p-3.5">
-                  <div className="text-[12px] text-[#f2ede6]/62">Verified independent roots</div>
+                  <div className="text-[12px] text-[#f2ede6]/62">Distinct evidence roots</div>
                   <div className={`type-resilience mt-1 ${verifiedUniqueRootsCount < requiredMargin ? 'text-[#ff8a3d]' : 'text-[#4ade80]'}`}>
                     {verifiedUniqueRootsCount}
                   </div>

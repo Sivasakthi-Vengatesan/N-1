@@ -12,4 +12,10 @@ services:
       PORT: "3000"
       HOSTNAME: 0.0.0.0
       NEXT_TELEMETRY_DISABLED: "1"
+      N1_DATA_DIR: /data
+    volumes:
+      - workspace:/data
     restart: unless-stopped
+
+volumes:
+  workspace:

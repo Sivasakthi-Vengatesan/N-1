@@ -35,3 +35,50 @@ npm run dev
 - Digital signatures prove authorship and integrity — **not** factual truth.
 - The continuous evidence diversity indicator is a heuristic — **not** statistical independence or probability of correctness.
 - No Ollama or local LLM inference is used. Hosted inference providers (Mozilla Otari, OpenRouter, custom HTTPS OpenAI-compatible) use memory-only BYOK credentials.
+
+## Optional encrypted workspace backup
+
+Use Node 24 or Node 22.13+ and run `npm ci`, then `npm run dev`.
+Open Settings on localhost or HTTPS. Save backup replaces one encrypted snapshot
+(decisions, audit and verification settings, up to 4 MiB). Restore replaces those
+local records. Delete backup removes the remote copy. Session deletion is separate.
+Live connections, temporary signing keys and provider configuration are excluded.
+The browser profile stores the bearer token and AES-GCM key in local storage.
+Clearing site data loses access. Delete backups before clearing site data.
+
+The Next.js Node route `/api/workspace` uses SQLite in `N1_DATA_DIR`
+(default .n1-data under the server working directory). Compose mounts /data.
+Use a single persistent server. Ephemeral Vercel filesystems do not support this
+storage model. Keep the service private or enforce access controls, storage
+quotas and rate limits at the proxy before public exposure. Any client can
+create its own token. This is a personal backup service, not an authoritative
+decision ledger. Concurrent saves use last-write-wins.
+
+## Reproduce the release review
+
+Use Node 24 and install with `npm ci`. Start `node scripts/peers.mjs` and, in
+another terminal, `npm run dev`. Open http://localhost:3000/workspace?live=1.
+Choose a public repository and run the decision flow. The evidence-only option
+uses public GitHub API calls. A signed collector receipt establishes integrity,
+not independent corroboration.
+
+For five real inference calls choose the local Qwen option with Ollama serving
+`qwen3.5:2b` on loopback, or configure OpenRouter or Otari and a model in
+Settings and choose hosted review. Each role is a separate model request using
+the published network instructions and selected upstream findings. These roles
+share a model and do not count as independent sources. Only the deterministic
+policy engine issues the release verdict. The dependency inventory covers the
+root package.json only. Never enter secrets in a question.
+
+Use the two peer buttons to authorize separate read-only repository tree and
+commit requests. Counts describe the returned response page. Try the GitHub
+outage and restore the evidence. To see an independent repair, open the
+controlled recovery example under Request. It evaluates signed fixture data
+separately from live records. Model and peer observations are recorded in Audit.
+
+GitHub Pages uses `node scripts/build-pages.mjs` on a clean checkout. It serves
+the browser workspace and two peers at the same origin under /N-1/. The
+server-only backup route is excluded. For separate origins use the local servers.
+The landing page and peer chat use the browser runtime and require their own
+provider setup. The scripted conformance workflow runs after Pages deploys and
+does not test real provider billing or model acceptance.

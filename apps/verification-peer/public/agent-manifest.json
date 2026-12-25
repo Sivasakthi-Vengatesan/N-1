@@ -17,7 +17,9 @@
   "allowed_peers": [],
   "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Audited fixture execution only. Never executes arbitrary code from untrusted repositories." },
   "actions": {
-    "agentTools": [
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["inspect_public_commit",
       "get_verification_capabilities",
       "verify_demo_artifact",
       "execute_independent_tests",

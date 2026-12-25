@@ -40,7 +40,7 @@
     document.getElementById('btnInspect').onclick = async () => out.textContent = JSON.stringify(await siteActions.inspect_release_manifest({ version: ver.value }), null, 2);
     document.getElementById('btnReceipt').onclick = async () => out.textContent = JSON.stringify(await siteActions.issue_evidence_receipt({ version: ver.value }), null, 2);
     const ALLOWED_ORIGINS = new Set([
-      location.origin,
+      location.origin, 'http://127.0.0.1:3281', 'http://localhost:3281',
       'https://sivasakthi-vengatesan.github.io',
       'http://localhost:3000',
       'http://localhost:3101',
@@ -69,5 +69,5 @@
       }
     });
   </script>
-</body>
+<script type="module" src="./agent-panel.js"></script></body>
 </html>

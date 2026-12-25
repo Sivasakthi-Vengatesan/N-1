@@ -112,9 +112,31 @@ export async function get_evidence_receipt({ version = 'version-b' } = {}) {
 
 export const verify_demo_artifact = get_evidence_receipt;
 
+async function inspect_public_commit({repo,sha}) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || repo.split('/').some(v=>v==='.'||v==='..') || !/^[0-9a-f]{40}$/.test(sha)) throw Error('Invalid commit');
+  const response=await fetch('https://api.github.com/repos/'+repo+'/commits/'+sha,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!response.ok) throw Error('GitHub HTTP '+response.status);
+  const data=await response.json();
+  if(data.sha!==sha || !Array.isArray(data.files)) throw Error('Missing commit data');
+  return {repo,sha,kind:'changed files',count:data.files.length};
+}
+
 export const siteActions = {
+  inspect_public_commit,
   get_verification_capabilities,
   verify_demo_artifact,
   execute_independent_tests,
   get_evidence_receipt,
 };
+
+export function registerActions(actions) {
+  for(const [name,execute] of Object.entries(siteActions)){
+    const live=name==='inspect_public_commit';
+    actions.register({name,execute,effect:'read',
+      description:live?'Inspect a public GitHub repository at an exact 40 digit commit.':name.replaceAll('_',' ')+' for the controlled release fixture.',
+      inputSchema:{type:'object',additionalProperties:false,
+        properties:live?{repo:{type:'string'},sha:{type:'string'}}:{version:{type:'string',enum:['version-a','version-b','version-c']}},
+        required:live?['repo','sha']:[]}
+    });
+  }
+}

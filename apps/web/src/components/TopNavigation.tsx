@@ -40,7 +40,7 @@ export function TopNavigation({
       <div className="flex shrink-0 items-center gap-2.5">
         {activeDecision && (
           <Link
-            href={`/decisions/${activeDecision.id}`}
+            href={`/decisions/${process.env.NEXT_PUBLIC_PAGES_BASE ? "detail/?id=" : ""}${activeDecision.id}`}
             className="hidden items-center gap-2 rounded-md border border-[#f2ede6]/16 bg-[#101010] px-2.5 py-1 text-[11px] text-[#f2ede6]/80 hover:bg-[#1f1d1a] md:inline-flex"
           >
             <span className="max-w-[180px] truncate font-medium text-[#f2ede6]">

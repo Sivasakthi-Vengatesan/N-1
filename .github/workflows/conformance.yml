@@ -1,50 +1,38 @@
 name: Open Agentic Web Conformance Check
-
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/web/public/**'
-      - 'apps/evidence-peer/public/**'
-      - 'apps/verification-peer/public/**'
-      - '.github/workflows/conformance.yml'
-
+  workflow_run:
+    workflows: ["Deploy N-1 Public Agentic Sites (GitHub Pages)"]
+    types: [completed]
+permissions:
+  contents: read
 jobs:
   conformance:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Clone official unmodified Cognizant agentic-web repository
-        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git /tmp/agentic-web
-
-      - name: Run official conformance checker (files-only) against all three deployed HTTPS URLs
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 2775370b561495317472a1edaf879d1dbf28f353
+          persist-credentials: false
+      - name: Check network files and browser interaction
         run: |
           mkdir -p conformance-reports
-          set +e
-          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/ --files-only --json > conformance-reports/main.json 2> conformance-reports/main.err
-          echo "main exit=$?"
-          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/evidence-peer/ --files-only --json > conformance-reports/evidence-peer.json 2> conformance-reports/evidence-peer.err
-          echo "evidence-peer exit=$?"
-          node /tmp/agentic-web/conformance/check_site.mjs https://sivasakthi-vengatesan.github.io/N-1/verification-peer/ --files-only --json > conformance-reports/verification-peer.json 2> conformance-reports/verification-peer.err
-          echo "verification-peer exit=$?"
-          ls -la conformance-reports
-          exit 0
-
-      - name: Print summary of conformance outputs
-        run: |
-          for f in conformance-reports/*.json conformance-reports/*.err; do
-            echo "=== $f ==="
-            head -c 3000 "$f" || true
-            echo ""
+          status=0
+          for site in main evidence-peer verification-peer; do
+            url="https://sivasakthi-vengatesan.github.io/N-1/"
+            if [ "$site" != main ]; then url="$url$site/"; fi
+            node conformance/check_site.mjs "$url" --scripted-only --chrome "$(which google-chrome)" 2>&1 | tee "conformance-reports/$site.log" || status=1
           done
-
-      - name: Upload unmodified conformance reports
-        uses: actions/upload-artifact@v4
+          exit "$status"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: official-conformance-reports
           path: conformance-reports/

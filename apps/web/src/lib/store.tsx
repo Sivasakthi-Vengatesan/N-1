@@ -97,6 +97,7 @@ interface N1StoreValue {
   testProviderConnection: () => Promise<void>;
   updateSettings: (patch: Partial<VerificationSettings>) => void;
   logAuditEvent: (event: Omit<AuditEvent, 'id' | 'timestamp'>) => void;
+  restoreSnapshot: (data: { decisions: DecisionRecord[]; auditEvents: AuditEvent[]; settings: VerificationSettings }) => void;
   clearSessionData: () => void;
   exportAllSessionData: () => string;
 }
@@ -147,6 +148,8 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
   const fixtureBundleRef = useRef<ReleaseReviewFixtureBundle | null>(null);
   const cancelledRef = useRef(false);
 
+  const [hydrated, setHydrated] = useState(false);
+
   // Restore non-sensitive session state (never credentials)
   useEffect(() => {
     try {
@@ -162,32 +165,37 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedSettings) setSettings({ ...DEFAULT_SETTINGS, ...(JSON.parse(savedSettings) as Partial<VerificationSettings>) });
     } catch {
       // ignore corrupted storage
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       sessionStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(decisions));
     } catch {
       // ignore quota errors
     }
-  }, [decisions]);
+  }, [decisions, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       sessionStorage.setItem(STORAGE_KEY_AUDIT, JSON.stringify(auditEvents));
     } catch {
       // ignore
     }
-  }, [auditEvents]);
+  }, [auditEvents, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       sessionStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
     } catch {
       // ignore
     }
-  }, [settings]);
+  }, [settings, hydrated]);
 
   const logAuditEvent = useCallback((event: Omit<AuditEvent, 'id' | 'timestamp'>) => {
     const full: AuditEvent = {
@@ -949,6 +957,14 @@ export function N1StoreProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         logAuditEvent,
         clearSessionData,
+        restoreSnapshot(data) {
+          clearSessionData();
+          setLiveGitHubMetrics(null);
+          setDecisions(data.decisions);
+          setActiveDecisionId(data.decisions[0]?.id ?? null);
+          setAuditEvents(data.auditEvents);
+          setSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+        },
         exportAllSessionData,
       }}
     >

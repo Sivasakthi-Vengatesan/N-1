@@ -17,7 +17,9 @@
   "allowed_peers": [],
   "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Read-only public peer serving controlled metadata and ECDSA P-256 signed receipts." },
   "actions": {
-    "agentTools": [
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["inspect_public_commit",
       "get_verification_capabilities",
       "inspect_release_manifest",
       "issue_evidence_receipt"

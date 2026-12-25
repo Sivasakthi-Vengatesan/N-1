@@ -512,7 +512,7 @@ export async function analyzeLiveGitHubRepository(params: {
   };
 
   steps[4] = { ...steps[4]!, status: 'active' };
-  const decisionId = `gh-${repoData.id}-${sha.slice(0, 8)}`;
+  const decisionId = `gh-${repoData.id}-${sha.slice(0, 8)}-${crypto.randomUUID()}`;
   const evaluation = evaluateDecision(policy, verifiedReceipts, {
     decisionId,
     decisionTitle: `${repoData.full_name}@${sha.slice(0, 10)}`,
